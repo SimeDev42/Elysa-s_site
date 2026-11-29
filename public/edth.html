@@ -1,82 +1,257 @@
 <!doctype html>
-<!-- Elysa's Secret at EDTH Copenhagen 2026: PHAROS, the full story.
-     Data lives in config.js, all prose (EN + DA) in i18n.js, and the top bar,
-     footer and mascot in chrome.js. Never hard-code copy in this file. -->
 <html lang="en" data-page="pharos">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>EDTH Copenhagen 2026 — Elysa's Secret</title>
-    <meta name="description" content="PHAROS, our EDTH Copenhagen 2026 project: five uncrewed boats that guard undersea cables together, with no boat in charge and one operator approving what matters." />
-    <meta name="color-scheme" content="dark" />
-    <link rel="icon" type="image/x-icon" href="./images/KikasLogo.png">
+    <title>PHAROS · EDTH Copenhagen 2026 · Elysa's Secret</title>
+    <meta name="description" content="PHAROS by Elysa's Secret: a decentralized five-boat autonomous USV swarm protecting undersea cables in the Great Belt, built at EDTH Copenhagen 2026." />
+    <meta name="theme-color" content="#FFFFFF" />
+    <link rel="icon" type="image/png" href="./images/KikasLogo.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500&display=swap" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" />
     <link rel="stylesheet" href="styles.css" />
   </head>
 
   <body id="top">
+    <a class="skip-link" href="#main">Skip to content</a>
+
     <main id="main">
-      <section id="hero" class="section section--hero" data-section="hero">
-        <div class="container hero__inner">
-          <a class="page__back" href="./#hackathons"><span aria-hidden="true">← </span><span data-fill="page.back.label"></span></a>
-          <h1 class="hero__headline" data-slot="headline" data-fill="pharos.headline"></h1>
-        </div>
+      <section id="hero" class="detail-hero" data-section="hero">
+        <div class="container">
+          <p class="detail-back"><a href="./#work">&larr; Back to overview</a></p>
+          <h1 class="detail-hero__title">PHAROS. Autonomous USV coordination.</h1>
+          <p class="detail-hero__sub">
+            Built at the European Defense Tech Hackathon in Copenhagen (Challenge 07): a
+            decentralized swarm of five uncrewed boats guarding undersea cables, a Great Belt
+            maritime simulator, and an operator console for one person on shore.
+          </p>
 
-        <!-- Placeholder for photos from the event, edge to edge. -->
-        <div class="gallery" role="img" aria-label="Gallery: photos from the event are coming">
-          <div class="gallery__track" aria-hidden="true"><span class="gallery__run">[GALLERY] [GALLERY] [GALLERY] [GALLERY] [GALLERY] [GALLERY] [GALLERY] [GALLERY] [GALLERY] [GALLERY] [GALLERY] [GALLERY] [GALLERY] [GALLERY] [GALLERY] [GALLERY] </span><span class="gallery__run">[GALLERY] [GALLERY] [GALLERY] [GALLERY] [GALLERY] [GALLERY] [GALLERY] [GALLERY] [GALLERY] [GALLERY] [GALLERY] [GALLERY] [GALLERY] [GALLERY] [GALLERY] [GALLERY] </span></div>
-        </div>
+          <dl class="detail-stats">
+            <div class="detail-stat">
+              <dt>Autonomous vessels</dt>
+              <dd class="detail-stat__val">5</dd>
+              <dd class="detail-stat__sub">Independent processes, no leader boat</dd>
+            </div>
+            <div class="detail-stat">
+              <dt>Reserve violations</dt>
+              <dd class="detail-stat__val detail-stat__val--gold">0</dd>
+              <dd class="detail-stat__sub">Across 30 seeded ground-truth runs</dd>
+            </div>
+            <div class="detail-stat">
+              <dt>Automated tests</dt>
+              <dd class="detail-stat__val">387</dd>
+              <dd class="detail-stat__sub">91 merged pull requests in one weekend</dd>
+            </div>
+          </dl>
 
-        <div class="container hero__inner">
-          <p class="hero__sub" data-fill="pharos.sub"></p>
-          <dl class="hero__stats" data-fill="pharos.stats"></dl>
-          <div class="hero__ctas" data-fill="pharos.ctas"></div>
+          <div class="detail-actions">
+            <a class="btn btn--primary" href="#how">System architecture</a>
+            <a class="btn btn--secondary" href="./#contact">Partner with us</a>
+          </div>
         </div>
       </section>
 
-      <!-- SLOT: the problem -->
       <section id="what" class="section" data-section="what">
         <div class="container">
-          <div class="section__heading">
-            <h2 class="section__title" data-fill="pharos.what.heading"></h2>
-            <p class="section__sub" data-fill="pharos.what.sub"></p>
+          <div class="section-head">
+            <h2 class="section-title">The problem</h2>
+            <p class="section-lead">
+              On Christmas Day 2024 a vessel dragged its anchor across the Gulf of Finland and
+              severed undersea cables including EstLink 2. Small uncrewed boats can monitor
+              seabed corridors continuously, but they exhaust batteries in hours and one
+              operator cannot steer five vessels manually.
+            </p>
           </div>
-          <div class="shots" data-fill="pharos.shots"></div>
+
+          <div class="shots">
+            <figure class="shot">
+              <img src="images/pharos-console.png" alt="The PHAROS console: five boats over the Great Belt cables, the fleet on the left, alerts on the right, and an event timeline below." loading="lazy" />
+              <figcaption>Operator console: every boat reports what it is doing and why in plain language.</figcaption>
+            </figure>
+            <figure class="shot">
+              <img src="images/pharos-drift.png" alt="The console zoomed in on a drifting boat with the banner Motors off, sensors on." loading="lazy" />
+              <figcaption>Motors off, sensors on: pickets drift with the tide and correct only when pushed off station.</figcaption>
+            </figure>
+            <figure class="shot">
+              <img src="images/pharos-relay.png" alt="The relay boat switched off while another vessel is elected as the replacement relay." loading="lazy" />
+              <figcaption>Self-healing relay: when the relay vessel drops out, another vessel takes over automatically.</figcaption>
+            </figure>
+          </div>
         </div>
       </section>
 
-      <!-- SLOT: how it works -->
       <section id="how" class="section" data-section="how">
         <div class="container">
-          <div class="section__heading">
-            <h2 class="section__title" data-fill="pharos.how.heading"></h2>
-            <p class="section__sub" data-fill="pharos.how.sub"></p>
+          <div class="section-head">
+            <h2 class="section-title">System architecture</h2>
+            <p class="section-lead">
+              No vessel acts as a single point of failure, and nothing beyond passive
+              observation happens without explicit human approval.
+            </p>
           </div>
-          <div class="features__grid" data-fill="pharos.cards"></div>
+
+          <div class="notes-grid">
+            <article class="note-item">
+              <h3 class="note-item__title">Motors off, sensors on</h3>
+              <p class="note-item__text">
+                Lane pickets and the radio relay drift with the tide, powering thrusters only
+                when pushed 300 m off station (roughly one tenth of cruise power in our energy
+                model).
+              </p>
+            </article>
+
+            <article class="note-item">
+              <h3 class="note-item__title">Peer-to-peer task auctions</h3>
+              <p class="note-item__text">
+                With no boss boat, every assignment is settled by a peer-to-peer auction. The
+                lowest cost bid in travel time and battery wins, logging a plain-language reason.
+              </p>
+            </article>
+
+            <article class="note-item">
+              <h3 class="note-item__title">Automatic failover</h3>
+              <p class="note-item__text">
+                Low battery sends a vessel home while peers absorb its cable segments. Lost
+                relay elects a replacement. Lost shore link lets the fleet continue and resync
+                on reconnect.
+              </p>
+            </article>
+
+            <article class="note-item">
+              <h3 class="note-item__title">Human on the loop</h3>
+              <p class="note-item__text">
+                Tracking a ship from one nautical mile away is pre-approved. Closing to 500 m
+                for inspection waits for explicit operator sign-off on the shore console.
+              </p>
+            </article>
+
+            <article class="note-item">
+              <h3 class="note-item__title">Ground-truth evaluation</h3>
+              <p class="note-item__text">
+                A deterministic evaluator scores every run against ground truth. Across 30
+                seeded runs, zero vessels breached battery reserves and handover reduced overdue
+                cable coverage in all 30.
+              </p>
+            </article>
+
+            <article class="note-item">
+              <h3 class="note-item__title">Great Belt environment</h3>
+              <p class="note-item__text">
+                Each vessel runs as its own process over a modelled radio link, operating on
+                real Great Belt bathymetry, cables, shipping lanes, tide vectors, and a full
+                day of real AIS traffic.
+              </p>
+            </article>
+          </div>
         </div>
       </section>
 
-      <!-- SLOT: who contributed, on a thread -->
-      <section id="contributors" class="section section--contributors" data-section="contributors">
+      <section id="contributors" class="section" data-section="contributors">
         <div class="container">
-          <div class="section__heading">
-            <h2 class="section__title" data-fill="pharos.contributors.heading"></h2>
-            <p class="section__sub" data-fill="pharos.contributors.sub"></p>
+          <div class="section-head">
+            <h2 class="section-title">Contributors</h2>
+            <p class="section-lead">Four engineers travelled to Copenhagen, each owning a core subsystem.</p>
           </div>
-          <div data-fill="pharos.contributors.list"></div>
-          <div class="thread__links" data-fill="pharos.links"></div>
+
+          <ol class="thread">
+            <li class="thread__item">
+              <div>
+                <h3 class="thread__name">Javier Arévalo Hernández</h3>
+                <p class="thread__role">Swarm coordination agent</p>
+              </div>
+              <p class="thread__text">
+                Built the per-vessel agent: peer-to-peer task auctions, patrol routing, silent
+                vessel takeover, and plain-language decision logs.
+              </p>
+              <div class="member__links">
+                <a class="member__link" href="https://cv.javierarevalo.dev" target="_blank" rel="noopener">cv.javierarevalo.dev &#8599;</a>
+                <a class="member__link" href="https://www.linkedin.com/in/javier-arevalo-hernandez" target="_blank" rel="noopener">LinkedIn &#8599;</a>
+              </div>
+            </li>
+
+            <li class="thread__item">
+              <div>
+                <h3 class="thread__name">Simeone Gentile</h3>
+                <p class="thread__role">Maritime simulator &amp; 3D models</p>
+              </div>
+              <p class="thread__text">
+                Built the Great Belt environment, radio propagation model, tidal drift and ship
+                traffic replay, and 3D vessel models.
+              </p>
+              <div class="member__links">
+                <a class="member__link" href="https://simeone.cc" target="_blank" rel="noopener">simeone.cc &#8599;</a>
+                <a class="member__link" href="https://www.linkedin.com/in/simeone-gentile" target="_blank" rel="noopener">LinkedIn &#8599;</a>
+              </div>
+            </li>
+
+            <li class="thread__item">
+              <div>
+                <h3 class="thread__name">Alexandru Zaitzev</h3>
+                <p class="thread__role">Shore service &amp; operator console</p>
+              </div>
+              <p class="thread__text">
+                Built the shore backend and live operator interface: fleet state, alert queue,
+                approval workflows, event timeline, and mission replay.
+              </p>
+              <div class="member__links">
+                <a class="member__link" href="https://zaitzev.com" target="_blank" rel="noopener">zaitzev.com &#8599;</a>
+                <a class="member__link" href="https://www.linkedin.com/in/zaitzev/" target="_blank" rel="noopener">LinkedIn &#8599;</a>
+              </div>
+            </li>
+
+            <li class="thread__item">
+              <div>
+                <h3 class="thread__name">Franciszek Kossut</h3>
+                <p class="thread__role">Evaluation harness &amp; pitch</p>
+              </div>
+              <p class="thread__text">
+                Built the ground-truth evaluator, energy and recovery metrics, bathymetry map,
+                and jury presentation.
+              </p>
+              <div class="member__links">
+                <a class="member__link" href="https://kossut.dev" target="_blank" rel="noopener">kossut.dev &#8599;</a>
+                <a class="member__link" href="https://www.linkedin.com/in/franciszek-kossut-1967633a8/" target="_blank" rel="noopener">LinkedIn &#8599;</a>
+              </div>
+            </li>
+          </ol>
+
+          <div class="thread__links">
+            <a href="https://events.eurodefense.tech/copenhagen-2026" target="_blank" rel="noopener">EDTH Copenhagen event page &#8599;</a>
+          </div>
         </div>
       </section>
     </main>
 
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer__inner">
+          <div class="footer__brand">
+            <svg class="fox-ear" viewBox="0 0 28 18" fill="none" aria-hidden="true" focusable="false">
+              <path d="M2 16 L7 2 L12 10 L16 10 L21 2 L26 16" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter" />
+            </svg>
+            <div>
+              <p class="footer__name">Elysa's Secret</p>
+              <p class="footer__tagline">Applied AI research team · Danish national champions</p>
+            </div>
+          </div>
+
+          <nav class="footer__links" aria-label="Case studies and links">
+            <a href="./">Overview</a>
+            <a href="nordic-ai-cup.html">Nordic AI Cup</a>
+            <a href="hyperbloom.html">Make-a-Ring</a>
+            <a href="./#contact">Partner with us</a>
+          </nav>
+        </div>
+
+        <div class="footer__legal">
+          <p><span data-slot="year">2026</span> Elysa's Secret</p>
+          <p>Vejle, Denmark</p>
+        </div>
+      </div>
+    </footer>
+
     <script src="config.js"></script>
-    <script src="i18n.js"></script>
-    <script src="chrome.js"></script>
-    <!-- motion.js defines window.SiteMotion, which script.js's boot() consumes.
-         It must load first, or the boot has to guard for a missing API. -->
-    <script src="motion.js"></script>
     <script src="script.js"></script>
   </body>
 </html>

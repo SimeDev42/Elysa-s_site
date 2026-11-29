@@ -1,117 +1,398 @@
 <!doctype html>
-<!-- Elysa's Secret at the Nordic AI Cup 2026: the full story.
-     Data lives in config.js, all prose (EN + DA) in i18n.js, and the top bar,
-     footer and mascot in chrome.js. Never hard-code copy in this file. -->
 <html lang="en" data-page="cup">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Nordic AI Cup 2026 — Elysa's Secret</title>
-    <meta name="description" content="Elysa's Secret at the Nordic AI Cup 2026: 1st in Denmark and 2nd in the Nordics, with the leaderboards, the score progressions and what we learned." />
-    <meta name="color-scheme" content="dark" />
-    <link rel="icon" type="image/x-icon" href="./images/KikasLogo.png">
+    <title>Nordic AI Cup 2026 · Elysa's Secret</title>
+    <meta name="description" content="Elysa's Secret at the Nordic AI Cup 2026: 1st in Denmark (45.00 pts) and 2nd in the Nordics (35.97 pts), with leaderboards, score progressions, and engineering notes." />
+    <meta name="theme-color" content="#FFFFFF" />
+    <link rel="icon" type="image/png" href="./images/KikasLogo.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500&display=swap" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" />
     <link rel="stylesheet" href="styles.css" />
   </head>
 
   <body id="top">
+    <a class="skip-link" href="#main">Skip to content</a>
+
     <main id="main">
-      <section id="hero" class="section section--hero" data-section="hero">
-        <div class="container hero__inner">
-          <a class="page__back" href="./#hackathons"><span aria-hidden="true">← </span><span data-fill="page.back.label"></span></a>
-          <h1 class="hero__headline" data-slot="headline" data-fill="cup.headline"></h1>
-        </div>
+      <section id="hero" class="detail-hero" data-section="hero">
+        <div class="container">
+          <p class="detail-back"><a href="./#work">&larr; Back to overview</a></p>
+          <h1 class="detail-hero__title">Nordic AI Cup 2026</h1>
+          <p class="detail-hero__sub">
+            1st in Denmark and 2nd in the Nordic combined standings across three machine learning
+            benchmarks: an evolutionary survival simulator, aerial drone perception, and
+            timestamped medical audio QA.
+          </p>
 
-        <!-- Placeholder for photos from the event, edge to edge. -->
-        <div class="gallery" role="img" aria-label="Gallery: photos from the event are coming">
-          <div class="gallery__track" aria-hidden="true"><span class="gallery__run">[GALLERY] [GALLERY] [GALLERY] [GALLERY] [GALLERY] [GALLERY] [GALLERY] [GALLERY] [GALLERY] [GALLERY] [GALLERY] [GALLERY] [GALLERY] [GALLERY] [GALLERY] [GALLERY] </span><span class="gallery__run">[GALLERY] [GALLERY] [GALLERY] [GALLERY] [GALLERY] [GALLERY] [GALLERY] [GALLERY] [GALLERY] [GALLERY] [GALLERY] [GALLERY] [GALLERY] [GALLERY] [GALLERY] [GALLERY] </span></div>
-        </div>
+          <dl class="detail-stats">
+            <div class="detail-stat">
+              <dt>National result</dt>
+              <dd class="detail-stat__val detail-stat__val--gold">1st</dd>
+              <dd class="detail-stat__sub">Denmark · Nordic AI Cup 2026</dd>
+            </div>
+            <div class="detail-stat">
+              <dt>Danish total</dt>
+              <dd class="detail-stat__val detail-stat__val--gold">45.00</dd>
+              <dd class="detail-stat__sub">Survival · Drone Flyby · Medical</dd>
+            </div>
+            <div class="detail-stat">
+              <dt>Nordic combined</dt>
+              <dd class="detail-stat__val detail-stat__val--silver">35.97</dd>
+              <dd class="detail-stat__sub">2nd overall · 0.54 pts off 1st</dd>
+            </div>
+          </dl>
 
-        <div class="container hero__inner">
-          <p class="hero__sub" data-fill="cup.sub"></p>
-          <dl class="hero__stats" data-fill="cup.stats"></dl>
-          <div class="hero__ctas" data-fill="cup.ctas"></div>
-          <nav class="subnav" aria-label="On this page" data-fill="cup.subnav"></nav>
+          <div class="detail-actions">
+            <a class="btn btn--primary" href="#run">Score progressions</a>
+            <a class="btn btn--secondary" href="./#contact">Partner with us</a>
+          </div>
+
+          <nav class="subnav" aria-label="On this page">
+            <a href="#board">Leaderboards</a>
+            <a href="#run">Score progressions</a>
+            <a href="#about">How we worked</a>
+            <a href="#learned">What we learned</a>
+            <a href="#contributors">Contributors</a>
+          </nav>
         </div>
       </section>
 
-      <!-- SLOT: board — two leaderboards, tabbed -->
-      <section id="board" class="section section--board" data-section="board">
+      <!-- Leaderboards -->
+      <section id="board" class="section" data-section="board">
         <div class="container">
-          <div class="section__heading">
-            <h2 class="section__title" data-fill="board.heading"></h2>
-            <p class="section__sub" data-fill="board.sub"></p>
+          <div class="section-head">
+            <h2 class="section-title">Leaderboards</h2>
+            <p class="section-lead">
+              Three tasks scored independently within each round. The same raw score earns
+              different points on the Danish and Nordic combined tables.
+            </p>
           </div>
-          <div class="board__tabs" role="tablist" aria-label="Leaderboard" data-slot="board-tabs"></div>
-          <div class="board__mount" data-slot="board-table"></div>
-          <p class="board__gap" data-slot="board-gap" hidden></p>
+
+          <div class="tabs" role="tablist" aria-label="Leaderboard" data-slot="board-tabs">
+            <button type="button" role="tab" class="tab-btn" data-board="dk" aria-selected="true">Denmark</button>
+            <button type="button" role="tab" class="tab-btn" data-board="nordic" aria-selected="false">Nordic combined</button>
+          </div>
+
+          <div data-slot="board-table">
+            <p class="board__caption">Danish national round: each country is scored as its own competition.</p>
+            <div class="board__scroll">
+              <table class="board__table" id="board-table">
+                <thead>
+                  <tr>
+                    <th scope="col" class="board__rank">Rank</th>
+                    <th scope="col">Team</th>
+                    <th scope="col" class="board__score">Survival Simulator</th>
+                    <th scope="col" class="board__score">Drone Flyby</th>
+                    <th scope="col" class="board__score">Medical Appointment</th>
+                    <th scope="col" class="board__score">Total</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr class="board__row board__row--us">
+                    <td class="board__rank board__rank--gold">1</td>
+                    <th scope="row" class="board__team">Elysa's Secret<small>University of Southern Denmark</small></th>
+                    <td class="board__score"><span class="board__points">12.00</span><small class="board__raw">raw 1405.256</small></td>
+                    <td class="board__score"><span class="board__points">8.00</span><small class="board__raw">raw 0.263</small></td>
+                    <td class="board__score"><span class="board__points">25.00</span><small class="board__raw">raw 0.822</small></td>
+                    <td class="board__score board__total">45.00</td>
+                  </tr>
+                  <tr class="board__row">
+                    <td class="board__rank board__rank--silver">2</td>
+                    <th scope="row" class="board__team">Ålle<small>Technical University of Denmark</small></th>
+                    <td class="board__score"><span class="board__points">2.00</span><small class="board__raw">raw 968.559</small></td>
+                    <td class="board__score"><span class="board__points">25.00</span><small class="board__raw">raw 0.379</small></td>
+                    <td class="board__score"><span class="board__points">12.00</span><small class="board__raw">raw 0.790</small></td>
+                    <td class="board__score board__total">39.00</td>
+                  </tr>
+                  <tr class="board__row">
+                    <td class="board__rank board__rank--bronze">3</td>
+                    <th scope="row" class="board__team">Powered by Smørrebrød<small>Technical University of Denmark</small></th>
+                    <td class="board__score"><span class="board__points">18.00</span><small class="board__raw">raw 43061.384</small></td>
+                    <td class="board__score"><span class="board__points">15.00</span><small class="board__raw">raw 0.314</small></td>
+                    <td class="board__score"><span class="board__points">6.00</span><small class="board__raw">raw 0.781</small></td>
+                    <td class="board__score board__total">39.00</td>
+                  </tr>
+                  <tr class="board__row">
+                    <td class="board__rank">4</td>
+                    <th scope="row" class="board__team">Backprop Boys<small>Technical University of Denmark</small></th>
+                    <td class="board__score"><span class="board__points">25.00</span><small class="board__raw">raw 48236.876</small></td>
+                    <td class="board__score"><span class="board__points">12.00</span><small class="board__raw">raw 0.307</small></td>
+                    <td class="board__score"><span class="board__points">0.92</span><small class="board__raw">raw 0.749</small></td>
+                    <td class="board__score board__total">37.92</td>
+                  </tr>
+                  <tr class="board__row">
+                    <td class="board__rank">5</td>
+                    <th scope="row" class="board__team">CarlN<small>Technical University of Denmark</small></th>
+                    <td class="board__score"><span class="board__points">15.00</span><small class="board__raw">raw 1958.138</small></td>
+                    <td class="board__score"><span class="board__points">1.00</span><small class="board__raw">raw 0.156</small></td>
+                    <td class="board__score"><span class="board__points">18.00</span><small class="board__raw">raw 0.803</small></td>
+                    <td class="board__score board__total">34.00</td>
+                  </tr>
+                  <tr class="board__row">
+                    <td class="board__rank">6</td>
+                    <th scope="row" class="board__team">Elemental hero<small>Aalborg University</small></th>
+                    <td class="board__score"><span class="board__points">6.00</span><small class="board__raw">raw 1024.117</small></td>
+                    <td class="board__score"><span class="board__points">10.00</span><small class="board__raw">raw 0.302</small></td>
+                    <td class="board__score"><span class="board__points">15.00</span><small class="board__raw">raw 0.798</small></td>
+                    <td class="board__score board__total">31.00</td>
+                  </tr>
+                  <tr class="board__row">
+                    <td class="board__rank">7</td>
+                    <th scope="row" class="board__team">Lisan al-Gaibs<small>Technical University of Denmark</small></th>
+                    <td class="board__score"><span class="board__points">0.88</span><small class="board__raw">raw 821.498</small></td>
+                    <td class="board__score"><span class="board__points">18.00</span><small class="board__raw">raw 0.360</small></td>
+                    <td class="board__score"><span class="board__points">2.00</span><small class="board__raw">raw 0.771</small></td>
+                    <td class="board__score board__total">20.88</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <p class="board__gap" data-slot="board-gap">
+            Second in the Nordics combined, 0.54 points behind Ifftikhar Amiri of Norway (NMBU).
+          </p>
         </div>
       </section>
 
-      <!-- SLOT: run — the animated score curve -->
-      <section id="run" class="section section--run" data-section="run">
+      <!-- Score progressions -->
+      <section id="run" class="section" data-section="run">
         <div class="container">
-          <div class="section__heading">
-            <h2 class="section__title" data-fill="run.heading"></h2>
-            <p class="section__sub" data-fill="run.sub"></p>
+          <div class="section-head">
+            <h2 class="section-title">Score progressions</h2>
+            <p class="section-lead">
+              Taken directly from our repository logs. Local simulator means, validation runs,
+              and hidden evaluations are kept separate.
+            </p>
           </div>
-          <div class="board__tabs run__tabs" role="tablist" aria-label="Task" data-slot="run-tabs" hidden></div>
+
+          <div class="tabs" role="tablist" aria-label="Task progression" data-slot="run-tabs">
+            <button type="button" role="tab" class="tab-btn" data-run-task="survival" aria-selected="true">Survival Simulator</button>
+            <button type="button" role="tab" class="tab-btn" data-run-task="drone" aria-selected="false">Drone Flyby</button>
+            <button type="button" role="tab" class="tab-btn" data-run-task="medical" aria-selected="false">Medical Appointment</button>
+          </div>
+
           <figure class="run__figure">
-            <p class="run__task-sub" data-slot="run-task-sub"></p>
-            <svg class="run__svg" data-slot="run-svg" viewBox="0 0 800 360" role="img" aria-labelledby="run-svg-title run-svg-desc" preserveAspectRatio="xMidYMid meet">
-              <title id="run-svg-title"></title>
-              <desc id="run-svg-desc"></desc>
+            <p class="run__task-sub" data-slot="run-task-sub">
+              4th in Denmark, 12 points. A colony policy tuned via evolutionary search on a
+              bit-exact local simulator, followed by Franciszek's alternative controller.
+            </p>
+            <svg class="run__svg" data-slot="run-svg" viewBox="0 0 800 340" role="img" aria-labelledby="run-svg-title run-svg-desc" preserveAspectRatio="xMidYMid meet">
+              <title id="run-svg-title">Score progression for each Nordic AI Cup task</title>
+              <desc id="run-svg-desc">Interactive per-task progression charts for Survival Simulator, Drone Flyby, and Medical Appointment.</desc>
             </svg>
-            <ol class="run__legend" data-slot="run-legend"></ol>
-            <figcaption class="run__caption" data-slot="run-caption"></figcaption>
             <p class="run__note" data-slot="run-note" hidden></p>
+            <ol class="run__legend" data-slot="run-legend"></ol>
+            <figcaption class="run__caption" data-slot="run-caption">
+              Click any point to inspect its note. Highlighted segments mark Franciszek Kossut's controller and tuning breakthroughs.
+            </figcaption>
           </figure>
-          <div class="run__closing" data-slot="run-closing"></div>
+
+          <div class="run__closing" data-slot="run-closing">
+            <p class="run__closing-label">Final evaluated score</p>
+            <p class="run__closing-value">1405.256</p>
+            <p class="run__closing-note">Three games averaged back-to-back: 1319.9, 1298.2, 1599.0.</p>
+          </div>
         </div>
       </section>
 
-      <!-- SLOT: about — how we work -->
-      <section id="about" class="section section--about" data-section="about">
+      <!-- How we worked -->
+      <section id="about" class="section" data-section="about">
         <div class="container">
-          <div class="section__heading">
-            <h2 class="section__title" data-fill="about.heading"></h2>
+          <div class="section-head">
+            <h2 class="section-title">How we worked</h2>
           </div>
-          <ol class="loop" data-fill="about.loop"></ol>
-          <div class="about__text" data-fill="about.text"></div>
+
+          <ol class="loop" aria-label="Experiment loop">
+            <li class="loop__step">Idea</li>
+            <li class="loop__step">Implement</li>
+            <li class="loop__step">Run</li>
+            <li class="loop__step">Wait</li>
+            <li class="loop__step">Check score</li>
+            <li class="loop__step">Analyse</li>
+            <li class="loop__step">Change one variable</li>
+          </ol>
+
+          <p class="about__prose">
+            We ran continuous experiments out of one room on four laptops. Whenever one track
+            stalled, another teammate attacked the bottleneck from a different angle, cycling
+            between deterministic local evaluation, error analysis, and fresh model hypotheses.
+          </p>
         </div>
       </section>
 
-      <!-- SLOT: learned — five principles -->
-      <section id="learned" class="section section--learned" data-section="learned">
+      <!-- Engineering takeaways -->
+      <section id="learned" class="section" data-section="learned">
         <div class="container">
-          <div class="section__heading">
-            <h2 class="section__title" data-fill="learned.heading"></h2>
-            <p class="section__sub" data-fill="learned.sub"></p>
+          <div class="section-head">
+            <h2 class="section-title">What we learned</h2>
+            <p class="section-lead">Six lessons from four days of live evaluation.</p>
           </div>
-          <div class="features__grid" data-fill="learned.cards"></div>
+
+          <div class="notes-grid">
+            <article class="note-item">
+              <h3 class="note-item__title">Optimise the actual bottleneck</h3>
+              <p class="note-item__text">
+                On Survival, the real limit was network round-trip latency inside a 600-second
+                budget. On Drone Flyby, identical code scored 0.53, 0.45, and 0.19 on three
+                different rented servers. The system around the model mattered more than the model.
+              </p>
+            </article>
+
+            <article class="note-item">
+              <h3 class="note-item__title">Validation peaks do not guarantee transfer</h3>
+              <p class="note-item__text">
+                One Drone Flyby configuration looked 0.08 better offline and scored 0.032 worse
+                on the grader. Validation averaged 0.5841 while the unseen flight returned
+                0.2630. Transfer is the only metric that counts.
+              </p>
+            </article>
+
+            <article class="note-item">
+              <h3 class="note-item__title">Determinism is the experiment</h3>
+              <p class="note-item__text">
+                Same seed, same behaviour. Without strict determinism, evolutionary search
+                optimises simulation noise instead of genuine controller improvements.
+              </p>
+            </article>
+
+            <article class="note-item">
+              <h3 class="note-item__title">Verify evaluation parity</h3>
+              <p class="note-item__text">
+                A healthy container served stale code until we verified the loaded digest and
+                only counted runs answering all 249 frames. Timing, ordering, and seed drift
+                distort every experiment.
+              </p>
+            </article>
+
+            <article class="note-item">
+              <h3 class="note-item__title">Combine models that fail differently</h3>
+              <p class="note-item__text">
+                Four stronger single detectors stalled on Drone Flyby. Pairing two models with
+                disjoint failure classes produced the real gain. On Medical, a weaker third
+                model made the medoid vote win.
+              </p>
+            </article>
+
+            <article class="note-item">
+              <h3 class="note-item__title">Decision logic beats perfect perception</h3>
+              <p class="note-item__text">
+                Giving the survival colony ground-truth coordinates for every tree, fruit, and
+                predator still led to extinction. Control policy was the binding constraint.
+              </p>
+            </article>
+          </div>
         </div>
       </section>
 
-      <!-- SLOT: who contributed, on a thread -->
-      <section id="contributors" class="section section--contributors" data-section="contributors">
+      <!-- Contributors -->
+      <section id="contributors" class="section" data-section="contributors">
         <div class="container">
-          <div class="section__heading">
-            <h2 class="section__title" data-fill="cup.contributors.heading"></h2>
-            <p class="section__sub" data-fill="cup.contributors.sub"></p>
+          <div class="section-head">
+            <h2 class="section-title">Contributors</h2>
+            <p class="section-lead">Four teammates built and evaluated all three submissions.</p>
           </div>
-          <div data-fill="cup.contributors.list"></div>
+
+          <ol class="thread">
+            <li class="thread__item">
+              <div>
+                <h3 class="thread__name">Alexandru Zaitzev</h3>
+                <p class="thread__role">Survival Simulator</p>
+              </div>
+              <p class="thread__text">
+                Extracted the reward directly from the simulator source, built the evolutionary
+                search over candidate controllers, and eliminated non-determinism until every
+                seed reproduced identically.
+              </p>
+              <div class="member__links">
+                <a class="member__link" href="https://zaitzev.com" target="_blank" rel="noopener">zaitzev.com &#8599;</a>
+                <a class="member__link" href="https://www.linkedin.com/in/zaitzev/" target="_blank" rel="noopener">LinkedIn &#8599;</a>
+              </div>
+            </li>
+
+            <li class="thread__item">
+              <div>
+                <h3 class="thread__name">Jakub Furmaniuk</h3>
+                <p class="thread__role">Medical Appointment</p>
+              </div>
+              <p class="thread__text">
+                Built the audio transcription pipeline matching annotator word-level timestamp
+                coordinates, paired with a 27B answer pass and medoid evidence selection across
+                three independently trained producers.
+              </p>
+              <div class="member__links">
+                <a class="member__link" href="https://www.linkedin.com/in/jakub-furmaniuk/" target="_blank" rel="noopener">LinkedIn &#8599;</a>
+              </div>
+            </li>
+
+            <li class="thread__item">
+              <div>
+                <h3 class="thread__name">Javier Arévalo Hernández</h3>
+                <p class="thread__role">Drone Flyby</p>
+              </div>
+              <p class="thread__text">
+                Built the five-pass perception pipeline alternating quadrant and full-frame
+                sweeps with mid-flight ground-motion refitting, answering all 249 frames on an
+                unseen flight.
+              </p>
+              <div class="member__links">
+                <a class="member__link" href="https://cv.javierarevalo.dev" target="_blank" rel="noopener">cv.javierarevalo.dev &#8599;</a>
+                <a class="member__link" href="https://www.linkedin.com/in/javier-arevalo-hernandez" target="_blank" rel="noopener">LinkedIn &#8599;</a>
+              </div>
+            </li>
+
+            <li class="thread__item">
+              <div>
+                <h3 class="thread__name">Franciszek Kossut</h3>
+                <p class="thread__role">All three tasks</p>
+              </div>
+              <p class="thread__text">
+                Designed the alternative Survival controller breakthrough (1239 to 1815
+                validation), formulated the drone box-convention strategy with Javier, and
+                co-tuned the medical voting ensemble with Jakub.
+              </p>
+              <div class="member__links">
+                <a class="member__link" href="https://kossut.dev" target="_blank" rel="noopener">kossut.dev &#8599;</a>
+                <a class="member__link" href="https://www.linkedin.com/in/franciszek-kossut-1967633a8/" target="_blank" rel="noopener">LinkedIn &#8599;</a>
+              </div>
+            </li>
+          </ol>
         </div>
       </section>
     </main>
 
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer__inner">
+          <div class="footer__brand">
+            <svg class="fox-ear" viewBox="0 0 28 18" fill="none" aria-hidden="true" focusable="false">
+              <path d="M2 16 L7 2 L12 10 L16 10 L21 2 L26 16" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter" />
+            </svg>
+            <div>
+              <p class="footer__name">Elysa's Secret</p>
+              <p class="footer__tagline">Applied AI research team · Danish national champions</p>
+            </div>
+          </div>
+
+          <nav class="footer__links" aria-label="Case studies and links">
+            <a href="./">Overview</a>
+            <a href="edth.html">PHAROS (EDTH)</a>
+            <a href="hyperbloom.html">Make-a-Ring</a>
+            <a href="./#contact">Partner with us</a>
+          </nav>
+        </div>
+
+        <div class="footer__legal">
+          <p><span data-slot="year">2026</span> Elysa's Secret</p>
+          <p>Vejle, Denmark</p>
+        </div>
+      </div>
+    </footer>
+
     <script src="config.js"></script>
-    <script src="i18n.js"></script>
-    <script src="chrome.js"></script>
-    <!-- motion.js defines window.SiteMotion, which script.js's boot() consumes.
-         It must load first, or the boot has to guard for a missing API. -->
-    <script src="motion.js"></script>
     <script src="script.js"></script>
   </body>
 </html>

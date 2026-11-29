@@ -1,27 +1,32 @@
 <!doctype html>
-<!-- Where the contact form sends people after a successful submission. Kept
-     deliberately tiny: it is a utility page, not part of the site.
-
-     English only, even though the site itself is bilingual — the form service
-     redirects here without carrying the visitor's language, and a wrapper that
-     guessed would be worse than one plain sentence. -->
-<html lang="en">
+<html lang="en" data-page="thanks">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Message sent — Elysa's Secret</title>
-    <meta name="color-scheme" content="dark" />
+    <title>Message received · Elysa's Secret</title>
     <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#FFFFFF" />
+    <link rel="icon" type="image/png" href="./images/KikasLogo.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" />
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
     <main class="thanks">
-      <p class="thanks__prompt"><span aria-hidden="true">$</span> elysa --contact</p>
-      <h1 class="thanks__title">Message sent.</h1>
-      <p class="thanks__text">
-        Thank you — we will get back to you.
-      </p>
-      <a class="btn btn--primary thanks__back" href="index.html">Back to the site</a>
+      <div class="thanks__card">
+        <svg class="fox-ear" viewBox="0 0 28 18" fill="none" aria-hidden="true" focusable="false">
+          <path d="M2 16 L7 2 L12 10 L16 10 L21 2 L26 16" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter" />
+        </svg>
+        <h1 class="thanks__title">Message received.</h1>
+        <p class="thanks__text">
+          Thanks for writing to Elysa's Secret. Your message has been sent to the team and we
+          will get back to you.
+        </p>
+        <div>
+          <a class="btn btn--primary" href="index.html">Back to elysasecret.com</a>
+        </div>
+      </div>
     </main>
   </body>
 </html>

@@ -1,42 +1,41 @@
 # elysasecret.com
 
-Team site for **Elysa's Secret**, a hackathon team.
-Five students at the University of Southern Denmark.
+Website for **Elysa's Secret** — Applied AI research team · Danish national champions.
 
-Static site. No build step, no framework, no dependencies.
+Static site with zero build step and zero runtime dependencies. All primary copy is authored directly in static HTML for instant loading, search engine indexing, and clean link previews.
 
-## Files
+## Structure
 
-**Only `public/` is deployed.** Everything else at the root is tooling and
-documentation and never reaches the live site.
+**Only `public/` is deployed.** Root tooling and documentation never ship to the live domain.
 
 ```
-public/            ← this folder is the website
-├── index.html          home: the team, every hackathon with its result, contact
-├── nordic-ai-cup.html  Nordic AI Cup: boards, the run, what we learned, who contributed
-├── hyperbloom.html     HyperBloom October: Make-a-Ring
-├── edth.html          EDTH Copenhagen: PHAROS, the USV swarm
-├── config.js      all data: scores, names, dates, links
-├── i18n.js        all prose, English and Danish
-├── chrome.js      markup every page shares: top bar, footer, mascot
-├── styles.css     tokens, layout, motion CSS
-├── script.js      rendering, board tabs, language toggle, form
-└── motion.js      every animated behaviour, reduced-motion aware
+public/                 <- deployable website
+├── index.html          single-page flagship: hero, proof bar, capabilities, team, work, partner offer, contact
+├── nordic-ai-cup.html  case study: Nordic AI Cup 2026 leaderboards & score progressions
+├── edth.html           case study: PHAROS autonomous USV swarm (EDTH Copenhagen)
+├── hyperbloom.html     case study: Make-a-Ring 3D studio (HyperBloom October)
+├── thanks.html         contact form confirmation page
+├── styles.css          warm editorial light design system
+├── config.js           verified datasets for leaderboards, score curves, and contact config
+├── script.js           progressive enhancement (inquiry pre-selection, leaderboard tabs, SVG charts)
+└── images/             logo and verified project screenshots
 
-check.js           integrity and honesty checks
-smoke.js           render smoke test
-shot.js            headless-Chrome screenshots
-docs/              the design spec and implementation plan (NOT published)
-shots/             screenshots (NOT published, gitignored)
+check.js                integrity, SEO, and honesty checker
+smoke.js                static HTML + JS behaviour smoke test
+shot.js                 headless Chrome visual verification (writes to gitignored shots/)
 ```
 
-## Adding a hackathon
+## Verification
 
-1. Add a card to `hackathons.cards` in `config.js`, newest first, and its strings
-   under `hackathons.*` in both languages in `i18n.js`.
-2. Add it to `statusRail.items`, and update the counts in `hero.stats` and the
-   boot lines.
-3. For a page of its own, copy `hyperbloom.html`, give it its own `data-page`,
-   and add it to `nav.links` and to `PAGES` in `check.js` and `smoke.js`.
+Run both verification scripts before shipping:
 
-`node check.js` and `node smoke.js` should both pass before anything ships.
+```sh
+node check.js
+node smoke.js
+```
+
+To capture desktop and mobile screenshots locally:
+
+```sh
+node shot.js
+```

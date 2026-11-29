@@ -1,13 +1,16 @@
 {
   "name": "team",
-  "version": "1.0.0",
-  "description": "Team site for **Elysa's Secret** — Nordic AI Cup 2026, 1st place (Denmark). Four students at the University of Southern Denmark.",
+  "version": "2.0.0",
+  "description": "Website for Elysa's Secret — Applied AI research team · Danish national champions.",
   "main": "check.js",
   "directories": {
     "doc": "docs"
   },
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "check": "node check.js",
+    "smoke": "node smoke.js",
+    "shot": "node shot.js",
+    "test": "node check.js && node smoke.js"
   },
   "keywords": [],
   "type": "commonjs",

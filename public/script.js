@@ -1,106 +1,18 @@
 /* ============================================================================
-   elysasecret.com — behaviour
-   ============================================================================
-   Reads window.SITE_CONFIG (data) and window.I18N (prose), fills every
-   [data-fill] node on whichever page loaded it, and wires the nav, the
-   board tabs, the language toggle and the contact form.
-
-   Data and prose are deliberately separate: config holds scores, names and
-   dates, i18n.js holds every sentence. Danish-proofreading therefore touches
-   exactly one file.
+   elysasecret.com — motion choreography & interactive engineering theater
+   Static HTML stays readable with zero JS. This script layers:
+     1. Full-viewport interactive cartography / trajectory canvas on hero
+     2. Staggered masked-baseline reveals, scroll progress, magnetic buttons
+     3. Animated metric count-ups & self-drawing SVG score curves
+     4. Cinema-scale Work theater with sliding pill & PHAROS live failover sim
+     5. Inquiry routing + full leaderboards/charts on nordic-ai-cup.html
    ============================================================================ */
 (function () {
   "use strict";
 
   var config = window.SITE_CONFIG || {};
-  var dict = window.I18N || { en: {}, da: {} };
-  var LANG_KEY = "elysasecret.lang";
-  var BOOT_KEY = "elysasecret.booted";
+  var REDUCED = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 
-  /* which page this is: home, cup or ring. Set on <html> in each page. */
-  var page = document.documentElement.getAttribute("data-page") || "home";
-
-  /* ------------------------------------------------------------- language --- */
-  function readStoredLang() {
-    try {
-      var v = window.localStorage.getItem(LANG_KEY);
-      return v === "en" || v === "da" ? v : null;
-    } catch (e) {
-      return null; /* private mode / blocked storage — fall through to detection */
-    }
-  }
-  function storeLang(v) {
-    try { window.localStorage.setItem(LANG_KEY, v); } catch (e) { /* non-fatal */ }
-  }
-  function daAvailable() {
-    return !!(dict.da && Object.keys(dict.da).length);
-  }
-  function detectLang() {
-    var stored = readStoredLang();
-    if (stored && (stored === "en" || daAvailable())) return stored;
-    if (daAvailable() && String(navigator.language || "").toLowerCase().indexOf("da") === 0) return "da";
-    return "en";
-  }
-
-  var lang = detectLang();
-
-  /* t() resolves a dotted key in the active language and falls back to English,
-     so a missing Danish string can never render as a blank. */
-  function t(key) {
-    if (!key) return "";
-    var parts = key.split(".");
-    function dig(root) {
-      return parts.reduce(function (node, p) {
-        return node == null ? undefined : node[p];
-      }, root);
-    }
-    var value = dig(dict[lang]);
-    if (value === undefined) value = dig(dict.en);
-    return value === undefined ? "" : value;
-  }
-
-  /* data-fill keys that name a translation rather than a raw config value.
-     NOTE: `command` is deliberately absent — config.hero.command is a literal
-     shell command, identical in both languages. */
-  var TEXT_KEYS = /(?:^|\.)(headline|heading|sub|text|tagline|legal|title|badge|note|caption|label)$/;
-
-  /* ---------------------------------------------------------------- flags ---
-     Spain and Moldova are the real flags (Wikimedia Commons, public domain),
-     downscaled to 3x their displayed size in images/ — their coats of arms
-     cannot be redrawn by hand without looking wrong up close. Poland is two
-     stripes and Italy three bars, so both are drawn inline. No emoji: Windows has no flag emoji and
-     prints the bare letters instead. Each keeps its own official ratio. */
-  var FLAGS = {
-    es: '<img src="images/flag-es.png" width="117" height="78" alt="" />',
-    md: '<img src="images/flag-md.png" width="156" height="78" alt="" />',
-    pl: '<svg viewBox="0 0 16 10" aria-hidden="true" focusable="false">' +
-      '<rect width="16" height="5" fill="#FFFFFF"/><rect y="5" width="16" height="5" fill="#DC143C"/></svg>',
-    it: '<svg class="flag-it" viewBox="0 0 3 2" aria-hidden="true" focusable="false">' +
-      '<rect width="1" height="2" fill="#009246"/><rect x="1" width="1" height="2" fill="#FFFFFF"/><rect x="2" width="1" height="2" fill="#CE2B37"/></svg>'
-  };
-
-  /* ---------------------------------------------------------------- icons --- */
-  var ICONS = {
-    star: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>',
-    shield: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></svg>',
-    zap: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>',
-    check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>',
-    mail: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>',
-    chart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M7 16v-5"/><path d="M12 16V8"/><path d="M17 16v-3"/></svg>',
-    gear: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/></svg>',
-    eye: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>',
-    layers: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 2 7l10 5 10-5-10-5Z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></svg>',
-    x: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>',
-    facebook: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>',
-    instagram: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/></svg>',
-    linkedin: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>',
-    youtube: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>',
-    github: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>',
-    tiktok: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg>'
-  };
-  function icon(name) { return ICONS[name] || ICONS.star; }
-
-  /* -------------------------------------------------------------- helpers --- */
   function esc(value) {
     return String(value == null ? "" : value)
       .replace(/&/g, "&amp;")
@@ -109,791 +21,1101 @@
       .replace(/"/g, "&quot;")
       .replace(/'/g, "&#39;");
   }
-  function at(obj, key) {
-    if (!key) return "";
-    return key.split(".").reduce(function (node, part) {
-      return node == null ? undefined : node[part];
-    }, obj);
-  }
-  /* A link out opens in a new tab and says so; a link to one of our own pages
-     does neither. */
-  function isExternal(href) { return /^https?:/.test(href); }
-  function ctaHtml(cta) {
-    var variant = cta.variant === "secondary" ? "btn--secondary" : "btn--primary";
-    var ext = isExternal(cta.href);
-    return '<a class="btn ' + variant + '" href="' + esc(cta.href) + '"' +
-      (ext ? ' target="_blank" rel="noopener"' : "") + ">" + esc(t(cta.key)) +
-      (ext ? '<span aria-hidden="true"> ↗</span>' : "") + "</a>";
-  }
-  function statsHtml(stats) {
-    return (stats || [])
-      .map(function (stat) {
-        return (
-          '<div class="hero__stat">' +
-          '<dt class="hero__stat-label">' + esc(t(stat.key)) + "</dt>" +
-          '<dd class="hero__stat-value' + (stat.tone ? " hero__stat-value--" + esc(stat.tone) : "") + '">' + esc(stat.value) + "</dd>" +
-          '<dd class="hero__stat-sub">' + esc(t(stat.subKey)) + "</dd>" +
-          "</div>"
-        );
-      })
-      .join("");
-  }
-  function featureCardsHtml(cards) {
-    return (cards || [])
-      .map(function (card) {
-        return (
-          '<article class="feature-card">' +
-          '<div class="feature-card__icon">' + icon(card.icon) + "</div>" +
-          '<h3 class="feature-card__title">' + esc(t(card.titleKey)) + "</h3>" +
-          '<p class="feature-card__text">' + esc(t(card.textKey)) + "</p>" +
-          "</article>"
-        );
-      })
-      .join("");
-  }
-  function projectLinksHtml(links) {
-    return (
-      '<p class="project__links">' +
-      (links || [])
-        .filter(function (link) { return link && link.href; })
-        .map(function (link) {
-          var ext = isExternal(link.href);
-          return '<a class="project__link' + (ext ? "" : " project__link--page") + '" href="' + esc(link.href) + '"' +
-            (ext ? ' target="_blank" rel="noopener"' : "") + ">" + esc(t(link.key)) +
-            '<span aria-hidden="true">' + (ext ? " ↗" : " →") + "</span></a>";
-        })
-        .join("") +
-      "</p>"
-    );
-  }
-  /* 1st, 2nd and 3rd read the same everywhere; see `tone` in config.js */
-  var MEDALS = { "1": "gold", "2": "silver", "3": "bronze" };
 
-  /* A thread rather than a grid of cards: the home page has the team as panes,
-     so here the names read down one line, in the order of the work. */
-  function contributorsHtml(list, c) {
-    var members = (c.team && c.team.members) || [];
-    return (
-      '<ol class="thread">' +
-      (list || [])
-        .map(function (entry) {
-          /* a guest joined for one hackathon only: credited here with their
-             own link, but not one of the four panes on the home page */
-          var m = entry.guest || members.filter(function (x) { return x.id === entry.id; })[0];
-          if (!m) return "";
-          return (
-            '<li class="thread__item">' +
-            '<p class="thread__role">' + esc(t(entry.roleKey)) + "</p>" +
-            '<h3 class="thread__name">' + esc(m.name) + "</h3>" +
-            '<p class="thread__text">' + esc(t(entry.textKey)) + "</p>" +
-            memberLink(m) +
-            "</li>"
-          );
-        })
-        .join("") +
-      "</ol>"
-    );
-  }
-
-  function memberTop(m, withTask) {
-    return (
-      '<p class="member__prompt"><span class="member__sigil" aria-hidden="true">$</span> whoami</p>' +
-      '<div class="member__head">' +
-      /* the flag is content, not decoration: it says where each of us
-         is from, so it is labelled for screen readers and on hover */
-      '<span class="member__flag" role="img" aria-label="' + esc(t("team.countries." + m.country)) +
-      '" title="' + esc(t("team.countries." + m.country)) + '">' + (FLAGS[m.country] || "") + "</span>" +
-      "<div>" +
-      '<h3 class="member__name">' + esc(m.name) + "</h3>" +
-      (withTask ? '<p class="member__task">' + esc(t(m.taskKey)) + "</p>" : "") +
-      "</div>" +
-      "</div>"
-    );
-  }
-  function memberLink(m) {
-    /* links are per person, not one team link: each points at that person's
-       own website and/or profile. Several links share one row. */
-    var out = function (href, label) {
-      return '<a class="member__link" href="' + esc(href) + '" target="_blank" rel="noopener">' + label + '<span aria-hidden="true"> ↗</span></a>';
-    };
-    var links = [];
-    if (m.website) links.push(out(m.website, esc(m.website.replace(/^https?:\/\//, "").replace(/\/$/, ""))));
-    if (m.linkedin) links.push(out(m.linkedin, "LinkedIn"));
-    else if (m.github) links.push(out(m.github, "GitHub"));
-    return links.length ? '<p class="member__links">' + links.join("") + "</p>" : "";
-  }
-
-  function shotsHtml(shots) {
-    return (shots || [])
-      .map(function (shot) {
-        return (
-          '<figure class="shot">' +
-          '<img src="' + esc(shot.src) + '" alt="' + esc(t(shot.altKey)) + '" loading="lazy" />' +
-          "<figcaption>" + esc(t(shot.captionKey)) + "</figcaption>" +
-          "</figure>"
-        );
-      })
-      .join("");
-  }
-
-  function logoHtml(brand) {
-    var logo = brand.logo || "";
-    if (/^(https?:|\/)/.test(logo)) {
-      return '<img src="' + esc(logo) + '" alt="' + esc(brand.name + " logo") + '" />';
-    }
-    var letter = (brand.name || "?").trim().charAt(0).toUpperCase() || "?";
-    return esc(letter);
-  }
-
-  /* ------------------------------------------------------------ renderers --- */
-  var RENDERERS = {
-    "brand.logo": function (el, c) { el.innerHTML = logoHtml(c.brand || {}); },
-
-    "nav.links": function (el, c) {
-      el.innerHTML = (c.nav.links || [])
-        .map(function (link) {
-          return '<a href="' + esc(link.href) + '" data-close-menu>' + esc(t(link.key)) + "</a>";
-        })
-        .join("");
-    },
-
-    "nav.cta": function (el, c) {
-      var cta = c.nav.cta;
-      el.innerHTML = cta
-        ? '<a class="btn btn--primary" href="' + esc(cta.href) + '">' + esc(t(cta.key)) + "</a>"
-        : "";
-    },
-
-    "rail.items": function (el, c) {
-      var rail = c.statusRail || {};
-      var items = page === "cup" ? rail.cupItems : rail.items;
-      el.innerHTML = (items || [])
-        .map(function (item) {
-          /* the place ("1st" / "1.") is translated, so it is a placeKey, not a
-             second value. An item can be a place alone, with no number. */
-          var place = item.placeKey ? t(item.placeKey) : "";
-          var shown = item.value && place ? item.value + " · " + place : (item.value || place);
-          return (
-            '<span class="rail__item rail__item--' + esc(item.tone || "plain") + '">' +
-            '<span class="rail__key">' + esc(t(item.key)) + "</span>" +
-            '<span class="rail__value">' + esc(shown) + "</span>" +
-            "</span>"
-          );
-        })
-        .join("");
-    },
-
-    "hero.stats": function (el, c) { el.innerHTML = statsHtml(c.hero.stats); },
-    "hero.ctas": function (el, c) { el.innerHTML = (c.hero.ctas || []).map(ctaHtml).join(""); },
-    "cup.stats": function (el, c) { el.innerHTML = statsHtml(c.cup.stats); },
-    "cup.ctas": function (el, c) { el.innerHTML = (c.cup.ctas || []).map(ctaHtml).join(""); },
-    "ring.stats": function (el, c) { el.innerHTML = statsHtml(c.ring.stats); },
-    "ring.ctas": function (el, c) { el.innerHTML = (c.ring.ctas || []).map(ctaHtml).join(""); },
-
-    /* the Nordic AI Cup page is long, so it gets its own jump links */
-    "cup.subnav": function (el, c) {
-      el.innerHTML = (c.cup.subnav || [])
-        .map(function (link) {
-          return '<a href="' + esc(link.href) + '">' + esc(t(link.key)) + "</a>";
-        })
-        .join("");
-    },
-
-    /* One card per hackathon, all the same shape: that is what keeps the home
-       page from leaning towards any one of them. */
-    "hackathons.cards": function (el, c) {
-      el.innerHTML = (c.hackathons.cards || [])
-        .map(function (h) {
-          return (
-            '<article class="project hackathon' +
-            (h.bg ? " hackathon--bg hackathon--bg-" + esc(h.bg.kind) + '" style="--card-bg: url(' + esc(h.bg.src) + ')' : "") +
-            '">' +
-            '<p class="project__cmd"><span class="hero__sigil" aria-hidden="true">$</span> ' + esc(h.command) + "</p>" +
-            '<div class="project__head">' +
-            '<h3 class="project__name">' +
-            (h.url
-              ? '<a class="project__name-link" href="' + esc(h.url) + '" target="_blank" rel="noopener">' + esc(h.name) + '<span aria-hidden="true"> ↗</span></a>'
-              : esc(h.name)) +
-            "</h3>" +
-            '<span class="project__status' + (h.tone ? " project__status--" + esc(h.tone) : "") + '">' + esc(t(h.statusKey)) + "</span>" +
-            "</div>" +
-            '<p class="project__text">' + esc(t(h.textKey)) + "</p>" +
-            '<dl class="project__meta">' +
-            "<div><dt>" + esc(t("hackathons.whenLabel")) + "</dt><dd>" + esc(h.when) + "</dd></div>" +
-            "<div><dt>" + esc(t("hackathons.formatLabel")) + "</dt><dd>" + esc(t(h.formatKey)) + "</dd></div>" +
-            "<div><dt>" + esc(t("hackathons.resultLabel")) + "</dt><dd>" + esc(t(h.resultKey)) + "</dd></div>" +
-            "</dl>" +
-            projectLinksHtml(h.links) +
-            "</article>"
-          );
-        })
-        .join("");
-    },
-
-    "ring.shots": function (el, c) { el.innerHTML = shotsHtml(c.ring.shots); },
-    "ring.cards": function (el, c) { el.innerHTML = featureCardsHtml(c.ring.cards); },
-    "ring.contributors.list": function (el, c) { el.innerHTML = contributorsHtml(c.ring.contributors, c); },
-    "ring.links": function (el, c) { el.innerHTML = projectLinksHtml(c.ring.links); },
-
-    /* the EDTH page has the same shape as the HyperBloom one */
-    "pharos.stats": function (el, c) { el.innerHTML = statsHtml(c.pharos.stats); },
-    "pharos.ctas": function (el, c) { el.innerHTML = (c.pharos.ctas || []).map(ctaHtml).join(""); },
-    "pharos.shots": function (el, c) { el.innerHTML = shotsHtml(c.pharos.shots); },
-    "pharos.cards": function (el, c) { el.innerHTML = featureCardsHtml(c.pharos.cards); },
-    "pharos.contributors.list": function (el, c) { el.innerHTML = contributorsHtml(c.pharos.contributors, c); },
-    "pharos.links": function (el, c) { el.innerHTML = projectLinksHtml(c.pharos.links); },
-
-    /* The home page's four panes: who we are and what each of us entered. */
-    "team.roster": function (el, c) {
-      el.innerHTML = (c.team.members || [])
-        .map(function (m) {
-          return (
-            '<article class="member">' +
-            memberTop(m, false) +
-            '<ul class="member__roles">' +
-            (m.roles || [])
-              .map(function (r) {
-                return "<li><span>" + esc(r.event) + "</span> " + esc(r.key ? t(r.key) : r.text) + "</li>";
-              })
-              .join("") +
-            "</ul>" +
-            memberLink(m) +
-            "</article>"
-          );
-        })
-        .join("");
-    },
-
-    /* No scores here on purpose. Ranking four teammates against each other on
-       a public page is not candour, it is just unkind — the numbers belong on
-       the board and the run, where they are the competition's, not a
-       person's. Each entry says what that person did. */
-    "cup.contributors.list": function (el, c) { el.innerHTML = contributorsHtml(c.cup.contributors, c); },
-
-    "board.tabs": function (el, c) {
-      var tabs = c.board.tabs || [];
-      /* respect the currently selected board, so re-rendering on a language
-         switch doesn't silently reset the view to the first tab */
-      var activeId = boardId || (tabs[0] || {}).id;
-      el.innerHTML = tabs
-        .map(function (tab) {
-          return (
-            '<button type="button" role="tab" class="board__tab" data-board="' + esc(tab.id) + '"' +
-            ' aria-selected="' + (tab.id === activeId ? "true" : "false") + '"' +
-            ' aria-controls="board-table">' + esc(t(tab.key)) + "</button>"
-          );
-        })
-        .join("");
-    },
-
-    "about.loop": function (el, c) {
-      el.innerHTML = (c.about.loop || [])
-        .map(function (step) {
-          return '<li class="loop__step">' + esc(t(step.key)) + "</li>";
-        })
-        .join("");
-    },
-
-    "learned.cards": function (el, c) { el.innerHTML = featureCardsHtml(c.learned.cards); },
-
-    "contact.info": function (el, c) {
-      /* no icon: it indented the address so it no longer lined up with the
-         section heading, which made the whole block look off-centre */
-      el.innerHTML =
-        "<div class=\"contact__info-item\">" +
-        "<strong>" + esc(t("contact.email")) + "</strong>" +
-        '<a href="mailto:' + esc(c.contact.email) + '">' + esc(c.contact.email) + "</a>" +
-        "</div>";
-    },
-
-    "contact.fields": function (el, c) {
-      var fields = c.contact.fields || [];
-      var contact = c.contact || {};
-      var html = "";
-
-      /* Native POST: the service's own fields travel as form inputs rather
-         than as a JSON body. `redirect` is what sends the visitor back. */
-      if (contact.accessKey) {
-        html += '<input type="hidden" name="access_key" value="' + esc(contact.accessKey) + '" />';
-      }
-      if (contact.subject) {
-        html += '<input type="hidden" name="subject" value="' + esc(contact.subject) + '" />';
-      }
-      /* Where the service sends the visitor afterwards. With no explicit
-         override this follows the site's OWN origin, so the redirect is right
-         on a pages.dev preview, on elysasecret.com and on localhost without
-         anyone editing a URL. From file:// the origin is "null" and the field
-         is omitted, which leaves the service showing its own confirmation
-         page rather than sending anyone to a dead address. */
-      var back = contact.thanksUrl;
-      if (!back && window.location && /^https?:/.test(window.location.origin || "")) {
-        back = window.location.origin + "/thanks.html";
-      }
-      if (back) {
-        html += '<input type="hidden" name="redirect" value="' + esc(back) + '" />';
-      }
-
-      if (fields.indexOf("name") !== -1) {
-        html += '<label class="field"><span>' + esc(t("contact.name")) + "</span>" +
-          '<input name="name" type="text" required autocomplete="name" placeholder="' +
-          esc(t("contact.namePlaceholder")) + '" /></label>';
-      }
-      if (fields.indexOf("phone") !== -1) {
-        html += '<label class="field"><span>' + esc(t("contact.phone")) + "</span>" +
-          '<input name="phone" type="tel" inputmode="tel" autocomplete="tel" /></label>';
-      }
-      if (fields.indexOf("email") !== -1) {
-        html += '<label class="field"><span>' + esc(t("contact.emailField")) + "</span>" +
-          '<input name="email" type="email" autocomplete="email" placeholder="' +
-          esc(t("contact.emailPlaceholder")) + '" /></label>';
-      }
-      if (fields.indexOf("message") !== -1) {
-        html += '<label class="field"><span>' + esc(t("contact.message")) + "</span>" +
-          '<textarea name="message" rows="5" required placeholder="' +
-          esc(t("contact.messagePlaceholder")) + '"></textarea></label>';
-      }
-      if (fields.indexOf("consent") !== -1) {
-        html += '<label class="field field--consent">' +
-          '<input name="consent" type="checkbox" required />' +
-          "<span>" + esc(t("contact.consent")) + "</span></label>";
-      }
-      /* Honeypot: the form service rejects any submission where this is
-         checked. Hidden by positioning rather than display:none, because some
-         bots skip fields that are not rendered. */
-      html += '<input type="checkbox" name="botcheck" class="honeypot" tabindex="-1" autocomplete="off" aria-hidden="true" />';
-      html += '<button class="btn btn--primary" type="submit">' + esc(t("contact.submit")) + "</button>";
-      html += '<p class="form-status" data-slot="form-status" hidden></p>';
-
-      el.innerHTML = html;
-
-      /* point the form at the service — the browser performs a real POST, so
-         no fetch and no CORS preflight is involved */
-      if (contact.endpoint) {
-        el.setAttribute("action", contact.endpoint);
-        el.setAttribute("method", "POST");
-      }
-
-      /* wire exactly once — the handler reads the current config at submit
-         time, so it survives re-rendering on a language switch. */
-      if (!el.getAttribute("data-wired")) {
-        el.setAttribute("data-wired", "1");
-        attachFormHandler(el, c);
-      }
-    },
-
-    /* Empty hrefs are skipped rather than shipped as dead links — add a URL in
-       config and the icon appears on the next load. */
-    "footer.socials": function (el, c) {
-      el.innerHTML = (c.footer.socials || [])
-        .filter(function (social) { return social && social.href; })
-        .map(function (social) {
-          return '<a href="' + esc(social.href) + '" rel="me noopener" target="_blank" aria-label="' +
-            esc(social.name) + '">' + icon(social.icon) + "</a>";
-        })
-        .join("");
-    },
-
-    /* [YEAR] is a token in the translation, not a placeholder — it is replaced
-       with the current year here rather than being written into i18n.js, which
-       would go stale every January. */
-    "footer.legal": function (el) {
-      el.textContent = t("footer.legal").replace("[YEAR]", String(new Date().getFullYear()));
-    }
-  };
-
-  /* --------------------------------------------------------------- render --- */
-  function renderAll(root) {
-    var nodes = root.querySelectorAll("[data-fill]");
-    Array.prototype.forEach.call(nodes, function (el) {
-      var key = el.getAttribute("data-fill");
-      if (RENDERERS[key]) {
-        RENDERERS[key](el, config);
-      } else if (TEXT_KEYS.test(key)) {
-        el.textContent = t(key);
-      } else {
-        var v = at(config, key);
-        el.textContent = v == null ? "" : v;
-      }
+  /* -------------------------------------------------------- footer year --- */
+  function syncYear() {
+    var year = String(new Date().getFullYear());
+    Array.prototype.forEach.call(document.querySelectorAll('[data-slot="year"]'), function (el) {
+      el.textContent = year;
     });
   }
 
-  /* ---------------------------------------------------------------- board --- */
-  function renderBoard(id) {
-    var mount = document.querySelector('[data-slot="board-table"]');
-    var board = (config.board.boards || {})[id];
-    if (!mount || !board) return;
+  /* ------------------------------------------------ scroll progress bar --- */
+  function wireScrollProgress() {
+    var bar = document.querySelector('[data-slot="scroll-progress"]');
+    if (!bar || typeof window.addEventListener !== "function") return;
+    var ticking = false;
 
-    var cols = config.board.columns || [];
-    var head =
-      "<tr>" +
-      '<th scope="col" class="board__rank">' + esc(t("board.rank")) + "</th>" +
-      '<th scope="col">' + esc(t("board.team")) + "</th>" +
-      cols.map(function (col) {
-        return '<th scope="col" class="board__score">' + esc(t(col.key)) + "</th>";
-      }).join("") +
-      '<th scope="col" class="board__score">' + esc(t("board.total")) + "</th>" +
-      "</tr>";
+    function update() {
+      ticking = false;
+      var doc = document.documentElement;
+      var max = (doc.scrollHeight || 1) - (window.innerHeight || 1);
+      var ratio = max > 0 ? Math.min(1, Math.max(0, (window.scrollY || 0) / max)) : 0;
+      bar.style.transform = "scaleX(" + ratio.toFixed(4) + ")";
+    }
 
-    var body = board.rows
-      .map(function (row) {
-        var cls = "board__row" + (row.highlight ? " board__row--us" : "");
-        return (
-          '<tr class="' + cls + '">' +
-          '<td class="board__rank' + (MEDALS[row.place] ? " board__rank--" + MEDALS[row.place] : "") + '">' + esc(row.place) + "</td>" +
-          '<th scope="row" class="board__team"><span>' + esc(row.name) + "</span>" +
-          "<small>" + esc(t(row.orgKey)) + "</small></th>" +
-          row.cells
-            .map(function (cell) {
-              return (
-                '<td class="board__score">' +
-                '<span class="board__points">' + esc(cell.points) + "</span>" +
-                '<small class="board__raw">' + esc(t("board.raw")) + " " + esc(cell.raw) + "</small>" +
-                "</td>"
-              );
-            })
-            .join("") +
-          '<td class="board__score board__total">' + esc(row.total) + "</td>" +
-          "</tr>"
-        );
-      })
-      .join("");
-
-    mount.innerHTML =
-      '<p class="board__caption">' + esc(t(board.captionKey)) + "</p>" +
-      '<div class="board__scroll"><table class="board__table-el" id="board-table"><thead>' +
-      head + "</thead><tbody>" + body + "</tbody></table></div>";
+    window.addEventListener("scroll", function () {
+      if (!ticking) {
+        ticking = true;
+        if (typeof window.requestAnimationFrame === "function") window.requestAnimationFrame(update);
+        else update();
+      }
+    }, { passive: true });
+    update();
   }
 
-  var boardId = null;
+  /* ---------------------------------------- reveals & metric count-ups --- */
+  function animateCount(el) {
+    var target = parseFloat(el.getAttribute("data-count"));
+    if (isNaN(target) || REDUCED || typeof window.requestAnimationFrame !== "function") return;
+    var prefix = el.getAttribute("data-prefix") || "";
+    var suffix = el.getAttribute("data-suffix") || "";
+    var start = null;
+    var dur = 760;
 
-  function mountBoard() {
-    var tabsEl = document.querySelector('[data-slot="board-tabs"]');
-    if (!tabsEl) return;
-    RENDERERS["board.tabs"](tabsEl, config);
+    function tick(ts) {
+      if (start === null) start = ts;
+      var p = Math.min(1, (ts - start) / dur);
+      var eased = 1 - Math.pow(1 - p, 4);
+      var val = Math.round(target * eased);
+      el.textContent = prefix + val + suffix;
+      if (p < 1) window.requestAnimationFrame(tick);
+      else el.textContent = prefix + target + suffix;
+    }
+    window.requestAnimationFrame(tick);
+  }
 
-    if (boardId === null) boardId = ((config.board.tabs || [])[0] || {}).id || "dk";
+  function wireReveals() {
+    if (REDUCED || typeof window.IntersectionObserver !== "function") return;
+    var root = document.documentElement;
+    if (root && root.classList) root.classList.add("js-motion");
 
-    if (!tabsEl.getAttribute("data-wired")) {
-      tabsEl.setAttribute("data-wired", "1");
-      tabsEl.addEventListener("click", function (event) {
-        var btn = event.target.closest("[data-board]");
+    /* Immediate masked hero choreography on next frame (never gated by IO) */
+    var heroItems = document.querySelectorAll("[data-line], [data-hero-reveal]");
+    var kick = function () {
+      Array.prototype.forEach.call(heroItems, function (el) {
+        if (el.classList) el.classList.add("is-in");
+      });
+    };
+    if (typeof window.requestAnimationFrame === "function") {
+      window.requestAnimationFrame(function () { window.requestAnimationFrame(kick); });
+    } else {
+      kick();
+    }
+
+    var targets = document.querySelectorAll("[data-reveal]");
+    var io = new window.IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        var el = entry.target;
+        el.classList.add("is-in");
+        Array.prototype.forEach.call(el.querySelectorAll("[data-count]"), function (c) {
+          if (!c.getAttribute("data-counted")) {
+            c.setAttribute("data-counted", "1");
+            animateCount(c);
+          }
+        });
+        io.unobserve(el);
+      });
+    }, { threshold: 0.01 });
+
+    Array.prototype.forEach.call(targets, function (el) { io.observe(el); });
+  }
+
+  /* --------------------------------------------------- magnetic buttons --- */
+  function wireMagnetic() {
+    if (REDUCED || (window.matchMedia && !window.matchMedia("(pointer: fine)").matches)) return;
+    Array.prototype.forEach.call(document.querySelectorAll("[data-magnetic]"), function (btn) {
+      btn.addEventListener("mousemove", function (e) {
+        var r = btn.getBoundingClientRect();
+        var dx = ((e.clientX - r.left) / r.width - 0.5) * 9;
+        var dy = ((e.clientY - r.top) / r.height - 0.5) * 7;
+        btn.style.transform = "translate3d(" + dx.toFixed(1) + "px," + dy.toFixed(1) + "px,0)";
+      });
+      btn.addEventListener("mouseleave", function () {
+        btn.style.transform = "";
+      });
+    });
+  }
+
+  /* --------------------------------- hero topographic contour flow field --- */
+  function wireHeroField() {
+    var canvas = document.querySelector('[data-slot="hero-field"]');
+    var hero = document.getElementById("hero");
+    if (!canvas || !hero || typeof canvas.getContext !== "function") return;
+    var ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var W = 1440;
+    var H = 820;
+    var mouse = { x: W * 0.72, y: H * 0.45, tx: W * 0.72, ty: H * 0.45, active: false };
+    var visible = true;
+    var t = 0;
+
+    function resize() {
+      var rect = hero.getBoundingClientRect();
+      W = Math.max(320, Math.round(rect.width || window.innerWidth || 1440));
+      H = Math.max(480, Math.round(rect.height || 820));
+      canvas.width = Math.round(W * dpr);
+      canvas.height = Math.round(H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function render() {
+      ctx.clearRect(0, 0, W, H);
+
+      /* Smooth cursor damping */
+      mouse.x += (mouse.tx - mouse.x) * 0.08;
+      mouse.y += (mouse.ty - mouse.y) * 0.08;
+
+      /* Subtle right-side coordinate meridian ticks */
+      ctx.strokeStyle = "rgba(180, 187, 198, 0.06)";
+      ctx.lineWidth = 1;
+      for (var gx = Math.round(W * 0.55); gx < W; gx += 120) {
+        ctx.beginPath();
+        ctx.moveTo(gx, 0);
+        ctx.lineTo(gx, H);
+        ctx.stroke();
+      }
+
+      /* 18 flowing topographic elevation ribbons biased toward right canvas */
+      var LINES = 18;
+      var stepX = 16;
+      for (var i = 0; i < LINES; i++) {
+        var norm = i / (LINES - 1);
+        var baseY = H * (0.08 + norm * 0.82);
+        var isAccent = i === 7 || i === 11;
+
+        ctx.beginPath();
+        for (var x = 0; x <= W + stepX; x += stepX) {
+          var nx = x / W;
+          /* Amplitude grows smoothly across the right half so headline stays razor-clean */
+          var envelope = 0.22 + 0.78 * Math.pow(nx, 1.35);
+          var ridge =
+            Math.sin(nx * 5.2 + t * 0.42 + norm * 3.1) * 34 +
+            Math.cos(nx * 9.1 - t * 0.28 + norm * 5.4) * 16 +
+            Math.sin((nx * 2.8 - norm * 2.2) + t * 0.18) * 24;
+
+          /* Smooth Gaussian elevation peak under cursor */
+          var dx = x - mouse.x;
+          var dy = baseY - mouse.y;
+          var dist2 = dx * dx + dy * dy;
+          var warp = Math.exp(-dist2 / 46000) * (mouse.active ? -46 : -18);
+
+          var y = baseY + ridge * envelope + warp;
+          if (x === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+
+        if (isAccent) {
+          ctx.strokeStyle = i === 7 ? "rgba(0, 215, 127, 0.62)" : "rgba(0, 215, 127, 0.28)";
+          ctx.lineWidth = i === 7 ? 1.5 : 1.1;
+        } else {
+          var alpha = 0.06 + (1 - Math.abs(norm - 0.5) * 1.5) * 0.1;
+          ctx.strokeStyle = "rgba(210, 218, 228, " + Math.max(0.05, alpha).toFixed(3) + ")";
+          ctx.lineWidth = 1;
+        }
+        ctx.stroke();
+      }
+
+      /* Subtle focal marker along the primary emerald ridge */
+      var mx = W * 0.78;
+      var mnx = mx / W;
+      var mNorm = 7 / (LINES - 1);
+      var mBaseY = H * (0.08 + mNorm * 0.82);
+      var mEnv = 0.22 + 0.78 * Math.pow(mnx, 1.35);
+      var mRidge =
+        Math.sin(mnx * 5.2 + t * 0.42 + mNorm * 3.1) * 34 +
+        Math.cos(mnx * 9.1 - t * 0.28 + mNorm * 5.4) * 16 +
+        Math.sin((mnx * 2.8 - mNorm * 2.2) + t * 0.18) * 24;
+      var md2 = (mx - mouse.x) * (mx - mouse.x) + (mBaseY - mouse.y) * (mBaseY - mouse.y);
+      var my = mBaseY + mRidge * mEnv + Math.exp(-md2 / 46000) * (mouse.active ? -46 : -18);
+
+      ctx.beginPath();
+      ctx.arc(mx, my, 12, 0, Math.PI * 2);
+      ctx.strokeStyle = "rgba(0, 215, 127, 0.38)";
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(mx, my, 3.5, 0, Math.PI * 2);
+      ctx.fillStyle = "#00D77F";
+      ctx.fill();
+    }
+
+    hero.addEventListener("mousemove", function (e) {
+      var r = hero.getBoundingClientRect();
+      mouse.tx = e.clientX - r.left;
+      mouse.ty = e.clientY - r.top;
+      mouse.active = true;
+    }, { passive: true });
+
+    hero.addEventListener("mouseleave", function () {
+      mouse.active = false;
+      mouse.tx = W * 0.72;
+      mouse.ty = H * 0.45;
+    });
+
+    if (typeof window.IntersectionObserver === "function") {
+      new window.IntersectionObserver(function (entries) {
+        visible = !!(entries[0] && entries[0].isIntersecting);
+      }, { threshold: 0.01 }).observe(hero);
+    }
+
+    if (typeof window.addEventListener === "function") {
+      window.addEventListener("resize", resize, { passive: true });
+    }
+
+    resize();
+    render();
+
+    if (!REDUCED && typeof window.requestAnimationFrame === "function") {
+      (function loop() {
+        if (visible) {
+          t += 0.014;
+          render();
+        }
+        window.requestAnimationFrame(loop);
+      })();
+    }
+  }
+
+  /* ------------------------------------ PHAROS live failover simulator --- */
+  var swarmStarted = false;
+
+  function ensureSwarmCanvas() {
+    if (swarmStarted) return;
+    var canvas = document.querySelector('[data-slot="swarm-canvas"]');
+    if (!canvas || typeof canvas.getContext !== "function") return;
+    var ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    swarmStarted = true;
+
+    var metricEl = document.querySelector('[data-slot="pharos-metric"]');
+    var dropBtn = document.querySelector('[data-slot="sim-drop"]');
+    var resetBtn = document.querySelector('[data-slot="sim-reset"]');
+
+    var W = canvas.width;
+    var H = canvas.height;
+    var SHORE = { x: 48, y: 205 };
+
+    var CABLES = [
+      [{ x: 20, y: 125 }, { x: 220, y: 155 }, { x: 430, y: 132 }, { x: 620, y: 162 }],
+      [{ x: 20, y: 278 }, { x: 240, y: 248 }, { x: 460, y: 282 }, { x: 620, y: 245 }]
+    ];
+
+    var STATIONS = [
+      { id: "USV-01", sx: 185, sy: 148, role: "PICKET" },
+      { id: "USV-02", sx: 425, sy: 138, role: "PATROL" },
+      { id: "USV-03", sx: 295, sy: 200, role: "RELAY" },
+      { id: "USV-04", sx: 215, sy: 255, role: "PICKET" },
+      { id: "USV-05", sx: 485, sy: 268, role: "PATROL" }
+    ];
+
+    var boats = [];
+    var ship = { x: 365, y: 40, vy: 0.38 };
+    var t = 0;
+    var electionFlash = 0;
+
+    function activeRelay() {
+      for (var i = 0; i < boats.length; i++) {
+        if (boats[i].alive && boats[i].role === "RELAY") return boats[i];
+      }
+      return null;
+    }
+
+    function updateStatus(banner) {
+      if (!metricEl) return;
+      var aliveCount = boats.filter(function (b) { return b.alive; }).length;
+      var relay = activeRelay();
+      metricEl.textContent = banner || (aliveCount + "/5 ACTIVE · RELAY: " + (relay ? relay.id : "NONE"));
+    }
+
+    function initBoats() {
+      boats = STATIONS.map(function (st, i) {
+        return {
+          id: st.id,
+          x: st.sx + (i % 2 ? 12 : -10),
+          y: st.sy + (i % 3 ? -8 : 10),
+          tx: st.sx,
+          ty: st.sy,
+          role: st.role,
+          alive: true,
+          phase: i * 1.35
+        };
+      });
+      ship = { x: 365, y: 40, vy: 0.38 };
+      electionFlash = 0;
+      updateStatus();
+    }
+
+    function dropRelay() {
+      var relay = activeRelay();
+      if (!relay) { initBoats(); return; }
+      relay.alive = false;
+      relay.role = "OFFLINE";
+
+      var candidates = boats.filter(function (b) { return b.alive; });
+      if (candidates.length) {
+        candidates.sort(function (a, b) {
+          return Math.hypot(a.x - 295, a.y - 200) - Math.hypot(b.x - 295, b.y - 200);
+        });
+        var next = candidates[0];
+        next.role = "RELAY";
+        next.tx = 295;
+        next.ty = 200;
+        electionFlash = 90;
+        updateStatus("FAILOVER · " + next.id + " ELECTED RELAY");
+      } else {
+        updateStatus("ALL VESSELS OFFLINE");
+      }
+      if (REDUCED) drawFrame();
+    }
+
+    function drawPoly(pts, stroke, width, dash) {
+      ctx.save();
+      ctx.beginPath();
+      pts.forEach(function (p, i) {
+        if (i === 0) ctx.moveTo(p.x, p.y);
+        else ctx.lineTo(p.x, p.y);
+      });
+      ctx.strokeStyle = stroke;
+      ctx.lineWidth = width;
+      if (dash) ctx.setLineDash(dash);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function step() {
+      t += 0.016;
+      if (electionFlash > 0) {
+        electionFlash--;
+        if (electionFlash === 0) updateStatus();
+      }
+      ship.y += ship.vy;
+      if (ship.y > H + 30) ship.y = -30;
+
+      boats.forEach(function (b) {
+        if (!b.alive) return;
+        var goalX = b.tx + Math.sin(t * 0.7 + b.phase) * 14;
+        var goalY = b.ty + Math.cos(t * 0.55 + b.phase) * 10;
+        b.x += (goalX - b.x) * 0.045;
+        b.y += (goalY - b.y) * 0.045;
+      });
+    }
+
+    function drawFrame() {
+      ctx.clearRect(0, 0, W, H);
+      ctx.strokeStyle = "rgba(180, 187, 198, 0.07)";
+      ctx.lineWidth = 1;
+      for (var gx = 40; gx < W; gx += 60) {
+        ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, H); ctx.stroke();
+      }
+      for (var gy = 40; gy < H; gy += 50) {
+        ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(W, gy); ctx.stroke();
+      }
+
+      ctx.fillStyle = "rgba(95, 212, 157, 0.035)";
+      ctx.fillRect(322, 0, 86, H);
+      drawPoly([{ x: 322, y: 0 }, { x: 322, y: H }], "rgba(95, 212, 157, 0.18)", 1, [4, 6]);
+      drawPoly([{ x: 408, y: 0 }, { x: 408, y: H }], "rgba(95, 212, 157, 0.18)", 1, [4, 6]);
+
+      CABLES.forEach(function (cable) { drawPoly(cable, "rgba(0, 215, 127, 0.45)", 2); });
+
+      ctx.fillStyle = "#B4BBC6";
+      ctx.fillRect(SHORE.x - 5, SHORE.y - 5, 10, 10);
+      ctx.font = '500 10px "JetBrains Mono", monospace';
+      ctx.fillText("SHORE", SHORE.x - 14, SHORE.y + 20);
+
+      var relay = activeRelay();
+      if (relay) {
+        drawPoly([SHORE, relay], "rgba(95, 212, 157, 0.55)", 1.5, [5, 5]);
+        boats.forEach(function (b) {
+          if (!b.alive || b === relay) return;
+          drawPoly([relay, b], "rgba(180, 187, 198, 0.28)", 1, [3, 4]);
+        });
+      }
+
+      ctx.save();
+      ctx.translate(ship.x, ship.y);
+      ctx.beginPath();
+      ctx.moveTo(0, 9); ctx.lineTo(-5, -7); ctx.lineTo(5, -7); ctx.closePath();
+      ctx.fillStyle = "#F2AC57";
+      ctx.fill();
+      ctx.font = '500 9px "JetBrains Mono", monospace';
+      ctx.fillText("AIS VESSEL", 10, 3);
+      ctx.restore();
+
+      boats.forEach(function (b) {
+        if (!b.alive) {
+          ctx.strokeStyle = "rgba(180, 187, 198, 0.35)";
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(b.x - 5, b.y - 5); ctx.lineTo(b.x + 5, b.y + 5);
+          ctx.moveTo(b.x + 5, b.y - 5); ctx.lineTo(b.x - 5, b.y + 5);
+          ctx.stroke();
+          ctx.font = '500 9px "JetBrains Mono", monospace';
+          ctx.fillStyle = "rgba(180, 187, 198, 0.5)";
+          ctx.fillText(b.id + " OFF", b.x + 9, b.y + 3);
+          return;
+        }
+
+        var isRelay = b.role === "RELAY";
+        ctx.beginPath();
+        ctx.arc(b.tx, b.ty, isRelay ? 26 : 19, 0, Math.PI * 2);
+        ctx.strokeStyle = isRelay ? "rgba(0, 215, 127, 0.55)" : "rgba(180, 187, 198, 0.22)";
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+        if (isRelay && electionFlash > 0) {
+          ctx.beginPath();
+          ctx.arc(b.x, b.y, 12 + (90 - electionFlash) * 0.4, 0, Math.PI * 2);
+          ctx.strokeStyle = "rgba(0, 215, 127, " + (electionFlash / 90).toFixed(2) + ")";
+          ctx.lineWidth = 2;
+          ctx.stroke();
+        }
+
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, isRelay ? 6 : 4.5, 0, Math.PI * 2);
+        ctx.fillStyle = isRelay ? "#00D77F" : "#DDE2EA";
+        ctx.fill();
+
+        ctx.font = '500 10px "JetBrains Mono", monospace';
+        ctx.fillStyle = "#F6F7F8";
+        ctx.fillText(b.id + (isRelay ? " [RELAY]" : ""), b.x + 10, b.y + 3);
+      });
+
+      ctx.font = '500 10px "JetBrains Mono", monospace';
+      ctx.fillStyle = "rgba(180, 187, 198, 0.72)";
+      ctx.fillText("GREAT BELT · 55.3°N 10.9°E · TIDE 1.2 KT", 14, H - 14);
+    }
+
+    initBoats();
+    drawFrame();
+
+    if (dropBtn) dropBtn.addEventListener("click", dropRelay);
+    if (resetBtn) resetBtn.addEventListener("click", function () { initBoats(); drawFrame(); });
+
+    if (!REDUCED && typeof window.requestAnimationFrame === "function") {
+      (function loop() {
+        if (!canvas.hidden) {
+          step();
+          drawFrame();
+        }
+        window.requestAnimationFrame(loop);
+      })();
+    }
+  }
+
+  /* ------------------------------------ Cinema Work Theater switcher --- */
+  function wireTheater() {
+    var nav = document.querySelector('[data-slot="theater-nav"]');
+    var pill = document.querySelector('[data-slot="theater-pill"]');
+    if (!nav) return;
+
+    var tabs = nav.querySelectorAll("[data-case-tab]");
+    var panels = document.querySelectorAll("[data-case-panel]");
+
+    function movePill(btn) {
+      if (!pill || !btn || typeof btn.offsetLeft !== "number") return;
+      nav.classList.add("has-pill");
+      pill.style.width = btn.offsetWidth + "px";
+      pill.style.transform = "translateX(" + btn.offsetLeft + "px)";
+    }
+
+    function activate(id) {
+      Array.prototype.forEach.call(tabs, function (t) {
+        var on = t.getAttribute("data-case-tab") === id;
+        t.setAttribute("aria-selected", String(on));
+        if (on) movePill(t);
+      });
+      Array.prototype.forEach.call(panels, function (p) {
+        p.hidden = p.getAttribute("data-case-panel") !== id;
+      });
+    }
+
+    nav.addEventListener("click", function (event) {
+      var btn = event.target.closest("[data-case-tab]");
+      if (!btn) return;
+      activate(btn.getAttribute("data-case-tab"));
+    });
+
+    if (tabs.length) {
+      movePill(tabs[0]);
+      if (typeof window.addEventListener === "function") {
+        window.addEventListener("resize", function () {
+          var active = nav.querySelector('[aria-selected="true"]');
+          if (active) movePill(active);
+        }, { passive: true });
+      }
+    }
+  }
+
+  /* -------------------------------------- interactive media galleries --- */
+  function wireGalleries() {
+    Array.prototype.forEach.call(document.querySelectorAll("[data-gallery]"), function (box) {
+      var img = box.querySelector(".stage-card__img");
+      var canvas = box.querySelector(".stage-card__canvas");
+      var controls = box.querySelector('[data-slot="sim-controls"]');
+      var cap = box.querySelector(".stage-card__caption");
+      var metric = box.querySelector(".stage-card__metric");
+      var tabs = box.querySelectorAll(".stage-card__tab");
+      if (!tabs.length) return;
+
+      box.addEventListener("click", function (event) {
+        var btn = event.target.closest(".stage-card__tab");
         if (!btn) return;
-        boardId = btn.getAttribute("data-board");
-        Array.prototype.forEach.call(tabsEl.querySelectorAll("[data-board]"), function (b) {
+        Array.prototype.forEach.call(tabs, function (b) {
           b.setAttribute("aria-selected", String(b === btn));
         });
-        renderBoard(boardId);
-      });
-    }
-    renderBoard(boardId);
 
-    var gapEl = document.querySelector('[data-slot="board-gap"]');
-    if (gapEl && config.board.gapNote) {
-      gapEl.textContent = t(config.board.gapNote.key);
-      gapEl.hidden = false;
-    }
-  }
-
-  /* ------------------------------------------------------------------ run ---
-     One graph per task. Tabs render only when there is more than one task, so
-     a single graph never sits under a lone pointless tab. Adding a task is a
-     config entry — this code needs no change. */
-  var runTaskId = null;
-
-  function mountRun() {
-    var tasks = (config.run && config.run.tasks) || [];
-    if (!tasks.length) return;
-    if (runTaskId === null) runTaskId = tasks[0].id;
-
-    var task = tasks.filter(function (x) { return x.id === runTaskId; })[0] || tasks[0];
-
-    var tabsEl = document.querySelector('[data-slot="run-tabs"]');
-    if (tabsEl) {
-      if (tasks.length > 1) {
-        tabsEl.hidden = false;
-        tabsEl.innerHTML = tasks
-          .map(function (x) {
-            return (
-              '<button type="button" role="tab" class="board__tab" data-run-task="' + esc(x.id) + '"' +
-              ' aria-selected="' + (x.id === runTaskId ? "true" : "false") + '"' +
-              ' aria-controls="run-svg">' + esc(t(x.tabKey)) + "</button>"
-            );
-          })
-          .join("");
-        if (!tabsEl.getAttribute("data-wired")) {
-          tabsEl.setAttribute("data-wired", "1");
-          tabsEl.addEventListener("click", function (event) {
-            var btn = event.target.closest("[data-run-task]");
-            if (!btn) return;
-            runTaskId = btn.getAttribute("data-run-task");
-            Array.prototype.forEach.call(tabsEl.querySelectorAll("[data-run-task]"), function (b) {
-              b.setAttribute("aria-selected", String(b === btn));
-            });
-            mountRun();
-          });
+        var mode = btn.getAttribute("data-mode");
+        if (mode === "sim" && canvas) {
+          if (img) img.hidden = true;
+          canvas.hidden = false;
+          if (controls) controls.hidden = false;
+          ensureSwarmCanvas();
+        } else {
+          if (canvas) canvas.hidden = true;
+          if (controls) controls.hidden = true;
+          if (img) {
+            img.hidden = false;
+            var src = btn.getAttribute("data-src");
+            if (src && img.getAttribute("src") !== src) {
+              img.classList.add("is-swapping");
+              window.setTimeout(function () {
+                img.setAttribute("src", src);
+                var alt = btn.getAttribute("data-alt");
+                if (alt) img.setAttribute("alt", alt);
+                img.classList.remove("is-swapping");
+              }, 110);
+            }
+          }
         }
-      } else {
-        tabsEl.hidden = true;
-        tabsEl.innerHTML = "";
-      }
-    }
-
-    var sub = document.querySelector('[data-slot="run-task-sub"]');
-    if (sub) sub.textContent = task.subKey ? t(task.subKey) : "";
-
-    var svg = document.querySelector('[data-slot="run-svg"]');
-    if (!svg || !window.SiteMotion) return;
-
-    var titleEl = document.getElementById("run-svg-title");
-    var descEl = document.getElementById("run-svg-desc");
-    if (titleEl) titleEl.textContent = t("run.svgTitle");
-    if (descEl) descEl.textContent = task.subKey ? t(task.subKey) : t("run.svgDesc");
-
-    /* switching tasks must restart the draw, so clear the previous state and
-       the observer marker before handing the svg to startCurve again */
-    svg.classList.remove("is-complete", "is-animated");
-    svg.removeAttribute("data-observed");
-
-    window.SiteMotion.startCurve(svg, task.points, {
-      t: t,
-      authorName: function (a) { return (config.run.authors || {})[a] || ""; },
-      legend: document.querySelector('[data-slot="run-legend"]'),
-      onReady: function (el) {
-        if (!el.getAttribute("data-observed")) {
-          el.setAttribute("data-observed", "1");
-          window.SiteMotion.drawOnScroll(el);
-        }
-      }
-    });
-
-    /* Clicking a point names whoever pushed it. Hover already works through the
-       SVG <title>; this is for touch, where there is no hover. */
-    var note = document.querySelector('[data-slot="run-note"]');
-    if (note) {
-      note.hidden = true;
-      note.textContent = "";
-      svg.querySelectorAll(".run__dot").forEach(function (dot) {
-        dot.style.cursor = "pointer";
-        dot.addEventListener("click", function () {
-          var i = parseInt(dot.getAttribute("data-i"), 10);
-          var p = task.points[i];
-          if (!p) return;
-          var who = p.author ? ((config.run.authors || {})[p.author] || "") : "";
-          note.textContent = (who ? who + " — " : "") + t(p.labelKey) +
-            (p.noteKey ? ": " + t(p.noteKey) : "");
-          note.hidden = false;
-        });
+        if (cap && btn.getAttribute("data-caption")) cap.textContent = btn.getAttribute("data-caption");
+        if (metric && btn.getAttribute("data-metric")) metric.textContent = btn.getAttribute("data-metric");
       });
-    }
-
-    var caption = document.querySelector('[data-slot="run-caption"]');
-    if (caption) caption.textContent = t("run.legend");
-
-    var closing = document.querySelector('[data-slot="run-closing"]');
-    if (closing) {
-      if (task.evaluated) {
-        closing.innerHTML =
-          '<p class="run__closing-label">' + esc(t(task.evaluated.key)) + "</p>" +
-          '<p class="run__closing-value">' + esc(task.evaluated.value) + "</p>" +
-          '<p class="run__closing-note">' + esc(t(task.evaluated.noteKey)) + "</p>" +
-          (task.median
-            ? '<p class="run__closing-median">' + esc(t(task.median.key)) +
-              " <span>" + esc(task.median.value) + "</span></p>"
-            : "");
-      } else {
-        closing.innerHTML = "";
-      }
-    }
-  }
-
-  /* ---------------------------------------------------------------- rail --- */
-  function mountRail() {
-    var items = document.querySelector('[data-slot="rail"] [data-fill="rail.items"]');
-    if (items) RENDERERS["rail.items"](items, config);
-  }
-
-  /* ----------------------------------------------------------------- boot ---
-     The terminal owns the viewport until it finishes. On completion the page
-     is revealed FIRST and the terminal then slides up and out of the way —
-     so the lift actually uncovers something rather than moving over a page
-     that is still hidden. */
-  var bootDone = false;
-
-  function mountBoot() {
-    var root = document.documentElement;
-    var overlay = document.querySelector('[data-slot="boot"]');
-    var headline = document.querySelector('[data-slot="headline"]');
-    var statValues = document.querySelectorAll(".hero__stat-value");
-    var log = document.querySelector('[data-slot="boot-log"]');
-    var readyEl = document.querySelector('[data-slot="boot-ready"]');
-    var cfg = config.boot || {};
-    var reduced = !!(window.SiteMotion && window.SiteMotion.reduced);
-
-    /* The terminal plays once per visit. Coming back from a detail page should
-       land on the home page, not sit through the same theatre again. */
-    function bootSeen() {
-      try { return window.sessionStorage.getItem(BOOT_KEY) === "1"; }
-      catch (e) { return false; }
-    }
-    function markBootSeen() {
-      try { window.sessionStorage.setItem(BOOT_KEY, "1"); } catch (e) { /* non-fatal */ }
-    }
-
-    /* The browser jumps to a #section before the sections have their content,
-       so a link from a detail page would land in the wrong place. Jump again
-       now that the page is full. */
-    function jumpToHash() {
-      var hash = window.location && window.location.hash;
-      var target = hash && document.getElementById(hash.slice(1));
-      /* "instant", or the site's smooth scrolling applies: arriving from another
-         page should land on the section, not glide there from the top */
-      if (target) target.scrollIntoView({ behavior: "instant" });
-    }
-
-    function unveil() {
-      /* reveal the page, decode the hero (it is on screen already), then let
-         the terminal slide away over it */
-      root.classList.add("is-ready");
-      var hero = document.querySelector('[data-section="hero"]');
-      if (hero) hero.classList.add("is-unlocked");
-      if (window.SiteMotion) {
-        var headlineKey = headline && headline.getAttribute("data-fill");
-        window.SiteMotion.scramble(headline, t(headlineKey || "hero.headline"));
-        window.SiteMotion.countUp(statValues);
-        window.SiteMotion.mascotPlace();
-        window.SiteMotion.revealSections(document);
-        /* the mascot only starts talking once the page is actually on screen */
-        window.SiteMotion.startMascotEvents();
-      }
-      root.classList.remove("is-booting");
-      jumpToHash();
-
-      if (!overlay || reduced) {
-        if (overlay) overlay.classList.remove("boot--shown");
-        return;
-      }
-      overlay.classList.add("boot--lifting");
-      window.setTimeout(function () {
-        overlay.classList.remove("boot--shown", "boot--lifting");
-      }, 780);
-    }
-
-    if (bootDone) { unveil(); return; }
-    bootDone = true;
-
-    /* no terminal available (no JS motion, or reduced motion): the page is
-       simply shown, and nothing is ever hidden in the first place */
-    if (!log || !window.SiteMotion || reduced || bootSeen()) { unveil(); return; }
-
-    markBootSeen();
-    if (overlay) overlay.classList.add("boot--shown");
-
-    window.SiteMotion.bootSequence({
-      log: log,
-      readyEl: readyEl,
-      commands: cfg.commands || [],
-      steps: (cfg.steps || []).map(function (s) {
-        return { label: t(s.labelKey), status: t(s.statusKey) };
-      }),
-      readyLabel: t(cfg.readyKey),
-      done: unveil
     });
   }
 
-  /* ----------------------------------------------------------------- nav --- */
-  function wireNav() {
-    var header = document.querySelector('[data-slot="header"]');
-    var toggle = document.querySelector('[data-slot="nav-toggle"]');
-    if (!header || !toggle) return;
+  /* --------------------------------------------------- inquiry routing --- */
+  function wireInquiryLinks() {
+    var select = document.querySelector('[data-slot="inquiry-select"]');
+    var nameInput = document.getElementById("name");
+    var MAP = {
+      partnership: "Sponsorship & partnership",
+      prototype: "Paid prototype (2-4 weeks)"
+    };
 
-    function closeMenu() {
-      header.classList.remove("site-header--open");
-      toggle.setAttribute("aria-expanded", "false");
-    }
-    toggle.addEventListener("click", function () {
-      var open = header.classList.toggle("site-header--open");
-      toggle.setAttribute("aria-expanded", open ? "true" : "false");
-    });
-    Array.prototype.forEach.call(document.querySelectorAll("[data-close-menu]"), function (link) {
-      link.addEventListener("click", closeMenu);
+    Array.prototype.forEach.call(document.querySelectorAll("[data-inquiry]"), function (link) {
+      link.addEventListener("click", function () {
+        var key = link.getAttribute("data-inquiry");
+        if (select && MAP[key]) select.value = MAP[key];
+        if (nameInput) {
+          window.setTimeout(function () {
+            try { nameInput.focus({ preventScroll: true }); } catch (e) {}
+          }, 300);
+        }
+      });
     });
   }
 
-  /* ----------------------------------------------------------------- form ---
-     The browser performs a real POST to the form service — see the comment on
-     contact.endpoint in index.html for why a fetch cannot work here.
+  /* ------------------------------------------------------- contact form --- */
+  function wireContactForm() {
+    var form = document.querySelector('[data-slot="contact-form"]');
+    if (!form) return;
 
-     This handler therefore does almost nothing: it only steps in when the form
-     is NOT configured, because with no access key the native POST would land
-     on the service and show the visitor a raw error page. In that case it stops
-     the submission and says plainly that nothing was sent. */
-  function attachFormHandler(form, c) {
+    var redirectInput = form.querySelector('[data-slot="form-redirect"]');
+    if (redirectInput && window.location && /^https?:/.test(window.location.protocol)) {
+      var base = window.location.origin + window.location.pathname.replace(/[^/]*$/, "");
+      redirectInput.value = base + "thanks.html";
+    }
+
     form.addEventListener("submit", function (event) {
-      var contact = c.contact || {};
-      if (contact.accessKey && contact.endpoint) return;   /* let it POST */
-
+      var ct = config.contact || {};
+      if (ct.accessKey && ct.endpoint) return;
       event.preventDefault();
       var status = form.querySelector('[data-slot="form-status"]');
       if (!status) return;
       status.hidden = false;
       status.className = "form-status form-status--error";
-      status.textContent = t("contact.notConnected");
+      status.textContent = "The contact form is not connected yet. Please email " + (ct.email || "elysassecret@gmail.com") + " directly.";
     });
   }
 
-  /* ------------------------------------------------------------ language --- */
-  function applyStaticText() {
-    document.documentElement.setAttribute("lang", lang);
-    var brand = config.brand.name || "Elysa's Secret";
-    var pageTitle = t(page + ".pageTitle");
-    document.title = pageTitle ? pageTitle + " — " + brand : brand;
-    var desc = document.querySelector('meta[name="description"]');
-    if (desc) desc.setAttribute("content", t(page + ".meta"));
+  /* --------------------------------------------------- leaderboard tabs --- */
+  var MEDALS = { "1": "gold", "2": "silver", "3": "bronze" };
+
+  function renderBoard(id) {
+    var mount = document.querySelector('[data-slot="board-table"]');
+    var cfg = config.board || {};
+    var board = (cfg.boards || {})[id];
+    if (!mount || !board) return;
+
+    var cols = cfg.columns || [];
+    var head =
+      "<tr>" +
+      '<th scope="col" class="board__rank">Rank</th>' +
+      '<th scope="col">Team</th>' +
+      cols.map(function (col) {
+        return '<th scope="col" class="board__score">' + esc(col) + "</th>";
+      }).join("") +
+      '<th scope="col" class="board__score">Total</th>' +
+      "</tr>";
+
+    var body = board.rows.map(function (row) {
+      var cls = "board__row" + (row.highlight ? " board__row--us" : "");
+      return (
+        '<tr class="' + cls + '">' +
+        '<td class="board__rank' + (MEDALS[row.place] ? " board__rank--" + MEDALS[row.place] : "") + '">' + esc(row.place) + "</td>" +
+        '<th scope="row" class="board__team">' + esc(row.name) + "<small>" + esc(row.org) + "</small></th>" +
+        row.cells.map(function (cell) {
+          return (
+            '<td class="board__score">' +
+            '<span class="board__points">' + esc(cell.points) + "</span>" +
+            '<small class="board__raw">raw ' + esc(cell.raw) + "</small>" +
+            "</td>"
+          );
+        }).join("") +
+        '<td class="board__score board__total">' + esc(row.total) + "</td>" +
+        "</tr>"
+      );
+    }).join("");
+
+    mount.innerHTML =
+      '<p class="board__caption">' + esc(board.caption) + "</p>" +
+      '<div class="board__scroll"><table class="board__table" id="board-table"><thead>' +
+      head + "</thead><tbody>" + body + "</tbody></table></div>";
   }
 
-  function setLang(next) {
-    if (next !== "en" && next !== "da") return;
-    if (next === "da" && !daAvailable()) return;
-    lang = next;
-    storeLang(next);
-    applyStaticText();
+  function wireBoard() {
+    var tabsEl = document.querySelector('[data-slot="board-tabs"]');
+    if (!tabsEl || !config.board) return;
 
-    Array.prototype.forEach.call(document.querySelectorAll("[data-lang]"), function (btn) {
-      btn.setAttribute("aria-pressed", String(btn.getAttribute("data-lang") === next));
-    });
-
-    /* every renderer reads t() at call time, so a re-render is the whole swap.
-       The board and curve are mounted explicitly because they build markup
-       that is not [data-fill]-driven. */
-    renderAll(document);
-    mountBoard();
-    mountRun();
-    mountRail();
-  }
-
-  function wireLang() {
-    var daBtn = document.querySelector('[data-lang="da"]');
-    if (daBtn && !daAvailable()) daBtn.hidden = true;
-
-    Array.prototype.forEach.call(document.querySelectorAll("[data-lang]"), function (btn) {
-      btn.addEventListener("click", function () {
-        setLang(btn.getAttribute("data-lang"));
+    tabsEl.addEventListener("click", function (event) {
+      var btn = event.target.closest("[data-board]");
+      if (!btn) return;
+      var id = btn.getAttribute("data-board");
+      Array.prototype.forEach.call(tabsEl.querySelectorAll("[data-board]"), function (b) {
+        b.setAttribute("aria-selected", String(b === btn));
       });
+      renderBoard(id);
     });
   }
 
-  /* ----------------------------------------------------------------- boot --- */
+  /* -------------------------------------------- score progression chart --- */
+  function niceStep(range) {
+    var raw = range / 5;
+    if (!(raw > 0)) return 1;
+    var mag = Math.pow(10, Math.floor(Math.log(raw) / Math.LN10));
+    var norm = raw / mag;
+    var mult = norm <= 1 ? 1 : norm <= 2 ? 2 : norm <= 5 ? 5 : 10;
+    return mult * mag;
+  }
+
+  function fmtAxis(v) {
+    var s = v.toFixed(4);
+    if (s.indexOf(".") !== -1) s = s.replace(/0+$/, "").replace(/\.$/, "");
+    return s;
+  }
+
+  function drawCurveSvg(svg, task, runCfg, width, height, animate) {
+    var pts = task.points || [];
+    if (!svg || !pts.length) return;
+    var PAD = { t: 30, r: 28, b: 32, l: 64 };
+
+    var values = pts.map(function (p) { return p.value; });
+    var max = Math.max.apply(null, values);
+    var min = Math.min.apply(null, values);
+    var step = niceStep(max - min || Math.abs(max) || 1);
+    var lo = Math.floor(min / step) * step;
+    var hi = Math.ceil(max / step) * step;
+    if (hi === lo) hi = lo + step;
+
+    var x = function (i) {
+      return pts.length === 1 ? PAD.l : PAD.l + (i * (width - PAD.l - PAD.r)) / (pts.length - 1);
+    };
+    var y = function (v) {
+      return height - PAD.b - ((v - lo) / (hi - lo)) * (height - PAD.t - PAD.b);
+    };
+
+    var grid = "";
+    var steps = Math.round((hi - lo) / step);
+    for (var k = 0; k <= steps; k++) {
+      var v = lo + k * step;
+      var gy = y(v).toFixed(1);
+      grid +=
+        '<line class="run__gridline" x1="' + PAD.l + '" x2="' + (width - PAD.r) +
+        '" y1="' + gy + '" y2="' + gy + '"/>' +
+        '<text class="run__axis" x="' + (PAD.l - 10) + '" y="' + gy +
+        '" text-anchor="end" dominant-baseline="middle">' + fmtAxis(v) + "</text>";
+    }
+
+    var segs = "";
+    for (var s = 1; s < pts.length; s++) {
+      var x1 = x(s - 1), y1 = y(pts[s - 1].value);
+      var x2 = x(s), y2 = y(pts[s].value);
+      var len = Math.ceil(Math.hypot(x2 - x1, y2 - y1)) + 2;
+      var segAuthor = (pts[s - 1].author && pts[s - 1].author === pts[s].author) ? pts[s].author : null;
+      var animAttr = (animate && !REDUCED)
+        ? ' class="run__seg run__seg--anim' + (segAuthor ? " run__by-" + esc(segAuthor) : "") +
+          '" stroke-dasharray="' + len + '" stroke-dashoffset="' + len + '" style="animation-delay:' + ((s - 1) * 35) + 'ms"'
+        : ' class="run__seg' + (segAuthor ? " run__by-" + esc(segAuthor) : "") + '"';
+      segs +=
+        "<path" + animAttr + ' d="M' + x1.toFixed(1) + " " + y1.toFixed(1) +
+        " L" + x2.toFixed(1) + " " + y2.toFixed(1) + '"/>';
+    }
+
+    var marks = "";
+    pts.forEach(function (p, i) {
+      var px = x(i).toFixed(1);
+      var py = y(p.value).toFixed(1);
+      var cls = p.kind === "evaluated" ? "run__dot--evaluated" : p.kind === "validation" ? "run__dot--validation" : "run__dot--local";
+      var by = p.author ? " run__by-" + esc(p.author) : "";
+      var anchor = i === 0 ? "start" : i === pts.length - 1 ? "end" : "middle";
+      var lx = x(i) + (i === 0 ? 8 : i === pts.length - 1 ? -8 : 0);
+      var who = p.author ? ((runCfg.authors || {})[p.author] || "") : "";
+      var tip = (who ? who + ": " : "") + p.label + (p.note ? " — " + p.note : "");
+
+      marks +=
+        '<circle class="run__hit" cx="' + px + '" cy="' + py + '" r="22" data-i="' + i + '" data-px="' + px + '"></circle>' +
+        '<circle class="run__dot ' + cls + by + '" cx="' + px + '" cy="' + py +
+        '" r="4.5" data-i="' + i + '" style="cursor:pointer"><title>' + esc(tip) + "</title></circle>" +
+        '<text class="run__value' + by + '" x="' + lx.toFixed(1) + '" y="' +
+        (y(p.value) - 13).toFixed(1) + '" text-anchor="' + anchor + '">' + esc(p.value) + "</text>";
+    });
+
+    svg.innerHTML =
+      '<title id="run-svg-title">Score progression — ' + esc(task.label) + "</title>" +
+      '<desc id="run-svg-desc">' + esc(task.sub) + "</desc>" +
+      '<g class="run__grid">' + grid + "</g>" +
+      '<line class="run__crosshair" x1="0" x2="0" y1="' + PAD.t + '" y2="' + (height - PAD.b) + '" hidden></line>' +
+      '<g class="run__segs">' + segs + "</g>" +
+      '<g class="run__marks">' + marks + "</g>";
+  }
+
+  function renderRunTask(taskId) {
+    var runCfg = config.run || {};
+    var tasks = runCfg.tasks || [];
+    var task = tasks.filter(function (x) { return x.id === taskId; })[0] || tasks[0];
+    if (!task) return;
+
+    var subEl = document.querySelector('[data-slot="run-task-sub"]');
+    if (subEl) subEl.textContent = task.sub;
+
+    var svg = document.querySelector('[data-slot="run-svg"]');
+    var pts = task.points || [];
+    if (svg && pts.length) {
+      drawCurveSvg(svg, task, runCfg, 800, 340, true);
+
+      var noteEl = document.querySelector('[data-slot="run-note"]');
+      if (noteEl) {
+        noteEl.hidden = true;
+        noteEl.textContent = "";
+        Array.prototype.forEach.call(svg.querySelectorAll(".run__dot"), function (dot) {
+          dot.addEventListener("click", function () {
+            var idx = parseInt(dot.getAttribute("data-i"), 10);
+            var pt = pts[idx];
+            if (!pt) return;
+            var author = pt.author ? ((runCfg.authors || {})[pt.author] || "") : "";
+            noteEl.textContent = (author ? author + ": " : "") + pt.label + ". " + pt.note;
+            noteEl.hidden = false;
+          });
+        });
+      }
+    }
+
+    var legendEl = document.querySelector('[data-slot="run-legend"]');
+    if (legendEl) {
+      legendEl.innerHTML = pts.map(function (p) {
+        return (
+          '<li class="run__legend-item' + (p.author ? " run__legend-item--marked" : "") + '">' +
+          '<span class="run__legend-val">' + esc(p.value) + "</span>" +
+          '<span class="run__legend-title">' + esc(p.label) + "</span>" +
+          '<span class="run__legend-note">' + esc(p.note) + "</span>" +
+          "</li>"
+        );
+      }).join("");
+    }
+
+    var closingEl = document.querySelector('[data-slot="run-closing"]');
+    if (closingEl && task.evaluated) {
+      closingEl.innerHTML =
+        '<p class="run__closing-label">' + esc(task.evaluated.label) + "</p>" +
+        '<p class="run__closing-value">' + esc(task.evaluated.value) + "</p>" +
+        '<p class="run__closing-note">' + esc(task.evaluated.note) + "</p>";
+    }
+  }
+
+  function wireRun() {
+    var tabsEl = document.querySelector('[data-slot="run-tabs"]');
+    var svg = document.querySelector('[data-slot="run-svg"]');
+    if (!svg || !config.run) return;
+
+    renderRunTask((config.run.tasks[0] || {}).id || "survival");
+
+    if (tabsEl) {
+      tabsEl.addEventListener("click", function (event) {
+        var btn = event.target.closest("[data-run-task]");
+        if (!btn) return;
+        var id = btn.getAttribute("data-run-task");
+        Array.prototype.forEach.call(tabsEl.querySelectorAll("[data-run-task]"), function (b) {
+          b.setAttribute("aria-selected", String(b === btn));
+        });
+        renderRunTask(id);
+      });
+    }
+  }
+
+  function wireHomeRun() {
+    var svg = document.querySelector('[data-slot="home-run-svg"]');
+    var tabsEl = document.querySelector('[data-slot="home-run-tabs"]');
+    var capEl = document.querySelector('[data-slot="home-run-caption"]');
+    var metEl = document.querySelector('[data-slot="home-run-metric"]');
+    var mileEl = document.querySelector('[data-slot="home-run-milestone"]');
+    if (!svg || !config.run) return;
+
+    var activeTask = "survival";
+
+    function bindHover(task) {
+      var pts = task.points || [];
+      var cross = svg.querySelector(".run__crosshair");
+      var dots = svg.querySelectorAll(".run__dot");
+      var hits = svg.querySelectorAll(".run__hit");
+
+      function focusPoint(idx) {
+        var pt = pts[idx];
+        if (!pt) return;
+        Array.prototype.forEach.call(dots, function (d, j) {
+          d.setAttribute("r", j === idx ? "7" : "4.5");
+        });
+        if (cross && hits[idx]) {
+          var px = hits[idx].getAttribute("data-px");
+          cross.setAttribute("x1", px);
+          cross.setAttribute("x2", px);
+          cross.hidden = false;
+        }
+        if (mileEl) {
+          var who = pt.author ? ((config.run.authors || {})[pt.author] || "") + " · " : "";
+          mileEl.textContent = pt.value + " · " + who + pt.label + " — " + pt.note;
+        }
+      }
+
+      Array.prototype.forEach.call(hits, function (h) {
+        var idx = parseInt(h.getAttribute("data-i"), 10);
+        h.addEventListener("mouseenter", function () { focusPoint(idx); });
+        h.addEventListener("click", function () { focusPoint(idx); });
+      });
+    }
+
+    function show(taskId, animate) {
+      activeTask = taskId;
+      var tasks = config.run.tasks || [];
+      var task = tasks.filter(function (x) { return x.id === taskId; })[0] || tasks[0];
+      if (!task) return;
+      drawCurveSvg(svg, task, config.run, 800, 320, animate);
+      bindHover(task);
+      if (capEl && task.evaluated) capEl.textContent = task.evaluated.note;
+      if (metEl && task.evaluated) metEl.textContent = "Evaluated: " + task.evaluated.value;
+      if (mileEl) mileEl.textContent = "Hover or click any point on the curve to inspect that step.";
+    }
+
+    show("survival", false);
+    if (!REDUCED && typeof window.IntersectionObserver === "function") {
+      var workSec = document.getElementById("work");
+      if (workSec) {
+        var drawn = false;
+        var io = new window.IntersectionObserver(function (entries) {
+          if (!drawn && entries[0] && entries[0].isIntersecting) {
+            drawn = true;
+            show(activeTask, true);
+            io.unobserve(workSec);
+          }
+        }, { threshold: 0.25 });
+        io.observe(workSec);
+      }
+    }
+
+    if (tabsEl) {
+      tabsEl.addEventListener("click", function (event) {
+        var btn = event.target.closest("[data-home-task]");
+        if (!btn) return;
+        Array.prototype.forEach.call(tabsEl.querySelectorAll("[data-home-task]"), function (b) {
+          b.setAttribute("aria-selected", String(b === btn));
+        });
+        show(btn.getAttribute("data-home-task"), true);
+      });
+    }
+  }
+
+  /* ------------------------------------ card cursor spotlight & parallax --- */
+  function wireSpotlights() {
+    if (REDUCED || (window.matchMedia && !window.matchMedia("(pointer: fine)").matches)) return;
+    Array.prototype.forEach.call(document.querySelectorAll("[data-spotlight]"), function (card) {
+      card.addEventListener("mousemove", function (e) {
+        var r = card.getBoundingClientRect();
+        card.style.setProperty("--mx", (e.clientX - r.left).toFixed(1) + "px");
+        card.style.setProperty("--my", (e.clientY - r.top).toFixed(1) + "px");
+      }, { passive: true });
+    });
+  }
+
+  function wireParallax() {
+    if (REDUCED || typeof window.addEventListener !== "function") return;
+    var els = document.querySelectorAll("[data-parallax]");
+    if (!els.length) return;
+    var ticking = false;
+
+    function update() {
+      ticking = false;
+      var wide = (window.innerWidth || 0) > 960;
+      var vh = window.innerHeight || 900;
+      Array.prototype.forEach.call(els, function (el) {
+        if (!wide) { el.style.transform = ""; return; }
+        var r = el.getBoundingClientRect();
+        var center = (r.top + r.height * 0.5 - vh * 0.5) / vh;
+        var shift = Math.max(-22, Math.min(22, center * 28));
+        el.style.transform = "translate3d(0," + shift.toFixed(1) + "px,0)";
+      });
+    }
+
+    window.addEventListener("scroll", function () {
+      if (!ticking) {
+        ticking = true;
+        if (typeof window.requestAnimationFrame === "function") window.requestAnimationFrame(update);
+        else update();
+      }
+    }, { passive: true });
+  }
+
+  /* ------------------------------- partners animated topographic backdrop --- */
+  function wirePartnersField() {
+    var canvas = document.querySelector('[data-slot="partners-field"]');
+    var sec = document.getElementById("partners");
+    if (!canvas || !sec || typeof canvas.getContext !== "function") return;
+    var ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var W = 1440;
+    var H = 680;
+    var visible = false;
+    var t = 0;
+
+    function resize() {
+      var r = sec.getBoundingClientRect();
+      W = Math.max(320, Math.round(r.width || window.innerWidth || 1440));
+      H = Math.max(420, Math.round(r.height || 680));
+      canvas.width = Math.round(W * dpr);
+      canvas.height = Math.round(H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, W, H);
+      var rows = 14;
+      for (var i = 0; i < rows; i++) {
+        var frac = i / (rows - 1);
+        var baseY = H * (0.06 + frac * 0.88);
+        ctx.beginPath();
+        for (var x = 0; x <= W + 24; x += 24) {
+          var nx = x / W;
+          var y = baseY +
+            Math.sin(nx * 4.5 + t * 0.4 + frac * 3.2) * 24 +
+            Math.cos(nx * 7.8 - t * 0.25 + frac * 4.1) * 10;
+          if (x === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.strokeStyle = "rgba(10, 11, 13, 0.085)";
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      }
+    }
+
+    if (typeof window.IntersectionObserver === "function") {
+      new window.IntersectionObserver(function (entries) {
+        visible = !!(entries[0] && entries[0].isIntersecting);
+      }, { threshold: 0.01 }).observe(sec);
+    }
+
+    if (typeof window.addEventListener === "function") {
+      window.addEventListener("resize", resize, { passive: true });
+    }
+
+    resize();
+    draw();
+
+    if (!REDUCED && typeof window.requestAnimationFrame === "function") {
+      (function loop() {
+        if (visible) {
+          t += 0.012;
+          draw();
+        }
+        window.requestAnimationFrame(loop);
+      })();
+    }
+  }
+
+  /* --------------------------------------------------- one-click copy mail --- */
+  function wireCopyEmail() {
+    var btn = document.querySelector('[data-slot="copy-email"]');
+    if (!btn) return;
+    btn.addEventListener("click", function () {
+      var addr = btn.getAttribute("data-copy") || "elysassecret@gmail.com";
+      var done = function () {
+        btn.textContent = "Copied";
+        btn.classList.add("is-copied");
+        window.setTimeout(function () {
+          btn.textContent = "Copy";
+          btn.classList.remove("is-copied");
+        }, 1800);
+      };
+      if (navigator && navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+        navigator.clipboard.writeText(addr).then(done, done);
+      } else {
+        done();
+      }
+    });
+  }
+
+  /* ------------------------------- scroll-driven architectural sheet curve --- */
+  function wireSheetTransitions() {
+    if (REDUCED || typeof window.addEventListener !== "function") return;
+    var sheets = document.querySelectorAll("[data-sheet]");
+    if (!sheets.length) return;
+    var ticking = false;
+
+    function update() {
+      ticking = false;
+      var vh = window.innerHeight || 900;
+      Array.prototype.forEach.call(sheets, function (el) {
+        var top = el.getBoundingClientRect().top;
+        /* Progress 0 when approaching bottom of viewport -> 1 when top nears upper third */
+        var p = Math.min(1, Math.max(0, (vh - top) / (vh * 0.85)));
+        var radius = Math.round(38 - p * 22);
+        el.style.setProperty("--sheet-r", radius + "px");
+      });
+    }
+
+    window.addEventListener("scroll", function () {
+      if (!ticking) {
+        ticking = true;
+        if (typeof window.requestAnimationFrame === "function") window.requestAnimationFrame(update);
+        else update();
+      }
+    }, { passive: true });
+    update();
+  }
+
   function boot() {
-    applyStaticText();
-    renderAll(document);
-    wireNav();
-    wireLang();
-    mountRail();
-    mountBoard();
-    mountRun();
-    /* mascot must be placed and drag-wired before mountBoot's reveal places it */
-    if (window.SiteMotion) window.SiteMotion.initMascot();
-    mountBoot();
+    syncYear();
+    wireScrollProgress();
+    wireReveals();
+    wireMagnetic();
+    wireSpotlights();
+    wireParallax();
+    wireSheetTransitions();
+    wireHeroField();
+    wirePartnersField();
+    wireTheater();
+    wireGalleries();
+    wireHomeRun();
+    wireCopyEmail();
+    wireInquiryLinks();
+    wireContactForm();
+    wireBoard();
+    wireRun();
   }
 
   if (document.readyState === "loading") {
