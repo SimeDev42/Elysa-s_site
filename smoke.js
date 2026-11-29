@@ -105,11 +105,21 @@ var slots = {
   "scroll-progress": makeEl({ "data-slot": "scroll-progress" }),
   "theater-nav": makeEl({ "data-slot": "theater-nav" }),
   "theater-pill": makeEl({ "data-slot": "theater-pill" }),
-  "copy-email": makeEl({ "data-slot": "copy-email" })
+  "copy-email": makeEl({ "data-slot": "copy-email" }),
+  "topic-field": makeEl({ "data-slot": "topic-field" }),
+  "topic-rail": makeEl({ "data-slot": "topic-rail" }),
+  "topic-viewport": makeEl({ "data-slot": "topic-viewport" }),
+  "topic-track": makeEl({ "data-slot": "topic-track" }),
+  "topic-pill": makeEl({ "data-slot": "topic-pill" }),
+  "topic-prev": makeEl({ "data-slot": "topic-prev" }),
+  "topic-next": makeEl({ "data-slot": "topic-next" })
 };
 
 var protoCta = makeEl({ "data-inquiry": "prototype" });
 var partnerCta = makeEl({ "data-inquiry": "partnership" });
+var computeCta = makeEl({ "data-inquiry": "compute" });
+var projectsCta = makeEl({ "data-inquiry": "projects" });
+var travelCta = makeEl({ "data-inquiry": "travel" });
 var nordicBtn = makeEl({ "data-board": "nordic" });
 var medicalBtn = makeEl({ "data-run-task": "medical" });
 
@@ -122,7 +132,7 @@ var documentStub = {
   },
   querySelectorAll: function (sel) {
     if (sel === '[data-slot="year"]') return [slots.year];
-    if (sel === "[data-inquiry]") return [protoCta, partnerCta];
+    if (sel === "[data-inquiry]") return [protoCta, partnerCta, computeCta, projectsCta, travelCta];
     return [];
   },
   addEventListener: function () {}
@@ -130,7 +140,8 @@ var documentStub = {
 
 var windowStub = {
   location: { protocol: "https:", origin: "https://elysasecret.com", pathname: "/" },
-  setTimeout: function (fn) { fn(); return 0; }
+  setTimeout: function (fn) { fn(); return 0; },
+  clearTimeout: function () {}
 };
 
 var ctx = { window: windowStub, document: documentStub, console: console };
@@ -153,6 +164,12 @@ if (!failures.length) {
   expectEq("Book a prototype selects paid prototype", slots["inquiry-select"].value, "Paid prototype (2-4 weeks)");
   partnerCta.trigger("click");
   expectEq("Partner with us selects partnership", slots["inquiry-select"].value, "Sponsorship & partnership");
+  computeCta.trigger("click");
+  expectEq("Compute funding selects Compute funding", slots["inquiry-select"].value, "Compute funding");
+  projectsCta.trigger("click");
+  expectEq("Partner projects selects Partner projects", slots["inquiry-select"].value, "Partner projects");
+  travelCta.trigger("click");
+  expectEq("Travel support selects Travel support", slots["inquiry-select"].value, "Travel support");
 
   /* Score progression chart initial render (survival) */
   expect("survival SVG segments rendered", slots["run-svg"].innerHTML, "run__seg");

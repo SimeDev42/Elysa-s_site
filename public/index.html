@@ -65,25 +65,25 @@
            ================================================================ -->
       <section id="proof" class="proof" aria-label="Competition results" data-section="proof">
         <div class="container">
-          <div class="proof__bridge" data-reveal>
+          <div class="proof__bridge" data-proof-bridge>
             <ul class="proof__list">
-              <li class="proof__item proof__item--lead">
+              <li class="proof__item proof__item--lead" data-reveal style="--delay: 0ms">
                 <strong class="proof__value">1st DK</strong>
                 <span class="proof__label">Nordic AI Cup 2026 &middot; 45.00 pts</span>
               </li>
-              <li class="proof__item">
+              <li class="proof__item" data-reveal style="--delay: 60ms">
                 <strong class="proof__value">2nd Nordic</strong>
                 <span class="proof__label">Reykjavík finalist &middot; 0.54 off 1st</span>
               </li>
-              <li class="proof__item">
+              <li class="proof__item" data-reveal style="--delay: 120ms">
                 <strong class="proof__value">EDTH</strong>
                 <span class="proof__label">Copenhagen &middot; 5-boat USV swarm</span>
               </li>
-              <li class="proof__item">
+              <li class="proof__item" data-reveal style="--delay: 180ms">
                 <strong class="proof__value">Junction</strong>
                 <span class="proof__label">Spread challenge</span>
               </li>
-              <li class="proof__item">
+              <li class="proof__item" data-reveal style="--delay: 240ms">
                 <strong class="proof__value">1st / 239</strong>
                 <span class="proof__label">HyperBloom October</span>
               </li>
@@ -97,9 +97,9 @@
            ================================================================ -->
       <section id="capabilities" class="section section--first section--cap" data-section="capabilities">
         <div class="container split">
-          <div class="split__head" data-reveal>
-            <h2 class="section-title">What we do</h2>
-            <p class="section-lead">Applied AI research and engineering built to hold up on unseen data.</p>
+          <div class="split__head">
+            <div class="reveal-mask"><h2 class="section-title" data-scroll-line>What we do</h2></div>
+            <p class="section-lead" data-reveal style="--delay: 100ms">Applied AI research and engineering built to hold up on unseen data.</p>
           </div>
 
           <ul class="cap-list">
@@ -128,9 +128,9 @@
            ================================================================ -->
       <section id="team" class="section section--stone section--sheet" data-section="team" data-sheet>
         <div class="container">
-          <div class="section-head" data-reveal>
-            <h2 class="section-title">The team</h2>
-            <p class="section-lead">Five engineers based in Vejle, Denmark.</p>
+          <div class="section-head">
+            <div class="reveal-mask"><h2 class="section-title" data-scroll-line>The team</h2></div>
+            <p class="section-lead" data-reveal style="--delay: 100ms">Five engineers based in Vejle, Denmark.</p>
           </div>
 
           <ol class="team__list">
@@ -261,10 +261,10 @@
            ================================================================ -->
       <section id="work" class="section section--dark section--sheet" data-section="work" data-sheet>
         <div class="container">
-          <div class="theater__head" data-reveal>
+          <div class="theater__head">
             <div class="section-head">
-              <h2 class="section-title">Work</h2>
-              <p class="section-lead">Switch between our builds to inspect live curves, simulations, and captures.</p>
+              <div class="reveal-mask"><h2 class="section-title" data-scroll-line>Work</h2></div>
+              <p class="section-lead" data-reveal style="--delay: 100ms">Switch between our builds to inspect live curves, simulations, and captures.</p>
             </div>
 
             <div class="theater__nav" role="tablist" aria-label="Case studies" data-slot="theater-nav">
@@ -277,7 +277,7 @@
 
           <div class="theater__stage">
             <!-- Panel 1: Nordic AI Cup -->
-            <article class="theater__panel case" data-case-panel="cup">
+            <article class="theater__panel case is-active" data-case-panel="cup" aria-hidden="false">
               <div class="theater__layout">
                 <div>
                   <div class="case__header">
@@ -334,7 +334,7 @@
             </article>
 
             <!-- Panel 2: PHAROS / EDTH Copenhagen -->
-            <article class="theater__panel case" data-case-panel="pharos" hidden>
+            <article class="theater__panel case" data-case-panel="pharos" aria-hidden="true" inert>
               <div class="theater__layout">
                 <div>
                   <div class="case__header">
@@ -415,7 +415,7 @@
             </article>
 
             <!-- Panel 3: Make-a-Ring / HyperBloom -->
-            <article class="theater__panel case" data-case-panel="ring" hidden>
+            <article class="theater__panel case" data-case-panel="ring" aria-hidden="true" inert>
               <div class="theater__layout">
                 <div>
                   <div class="case__header">
@@ -497,9 +497,9 @@
           <canvas class="partners__canvas" data-slot="partners-field"></canvas>
         </div>
         <div class="container">
-          <div class="section-head" data-reveal>
-            <h2 class="section-title">For partners</h2>
-            <p class="section-lead">
+          <div class="section-head">
+            <div class="reveal-mask"><h2 class="section-title" data-scroll-line>For partners</h2></div>
+            <p class="section-lead" data-reveal style="--delay: 100ms">
               Sponsor our competition season or hire the team to build a fixed-price AI prototype.
             </p>
           </div>
@@ -527,9 +527,9 @@
               <div class="partners__block">
                 <h3 class="partners__subhead">What we are looking for</h3>
                 <ul class="needs">
-                  <li><a class="needs__item" href="#contact" data-inquiry="partnership">Compute funding <span class="needs__arrow" aria-hidden="true">&rarr;</span></a></li>
-                  <li><a class="needs__item" href="#contact" data-inquiry="prototype">Partner projects <span class="needs__arrow" aria-hidden="true">&rarr;</span></a></li>
-                  <li><a class="needs__item" href="#contact" data-inquiry="partnership">Travel support <span class="needs__arrow" aria-hidden="true">&rarr;</span></a></li>
+                  <li><a class="needs__item" href="#contact" data-inquiry="compute">Compute funding <span class="needs__arrow" aria-hidden="true">&rarr;</span></a></li>
+                  <li><a class="needs__item" href="#contact" data-inquiry="projects">Partner projects <span class="needs__arrow" aria-hidden="true">&rarr;</span></a></li>
+                  <li><a class="needs__item" href="#contact" data-inquiry="travel">Travel support <span class="needs__arrow" aria-hidden="true">&rarr;</span></a></li>
                 </ul>
               </div>
             </div>
@@ -573,9 +573,9 @@
            ================================================================ -->
       <section id="contact" class="section section--first section--sheet section--contact" data-section="contact" data-sheet>
         <div class="container">
-          <div class="section-head" data-reveal>
-            <h2 class="section-title">Contact</h2>
-            <p class="section-lead">
+          <div class="section-head">
+            <div class="reveal-mask"><h2 class="section-title" data-scroll-line>Contact</h2></div>
+            <p class="section-lead" data-reveal style="--delay: 100ms">
               Write to us about sponsorship, a paid prototype, or an engineering project.
             </p>
           </div>
@@ -618,14 +618,31 @@
               <input type="hidden" name="redirect" value="https://elysasecret.com/thanks.html" data-slot="form-redirect" />
               <input type="checkbox" name="botcheck" class="honeypot" tabindex="-1" autocomplete="off" aria-hidden="true" />
 
-              <div class="field">
-                <label class="field__label" for="inquiry">Topic</label>
-                <select class="field__input" id="inquiry" name="inquiry_type" data-slot="inquiry-select">
-                  <option value="Sponsorship &amp; partnership">Sponsorship &amp; partnership</option>
-                  <option value="Paid prototype (2-4 weeks)">Paid prototype (2–4 weeks)</option>
-                  <option value="Talent / recruiting">Student workers &amp; internships</option>
-                  <option value="General inquiry">General</option>
-                </select>
+              <div class="field field--topic" data-slot="topic-field">
+                <div class="field__label-row">
+                  <span class="field__label" id="topic-label">Topic</span>
+                  <div class="topic-rail__arrows" aria-label="Scroll topic options">
+                    <button type="button" class="topic-arrow" data-slot="topic-prev" aria-label="Previous topic">&larr;</button>
+                    <button type="button" class="topic-arrow" data-slot="topic-next" aria-label="Next topic">&rarr;</button>
+                  </div>
+                </div>
+
+                <input type="hidden" id="inquiry" name="inquiry_type" value="Sponsorship &amp; partnership" data-slot="inquiry-select" />
+
+                <div class="topic-rail" data-slot="topic-rail">
+                  <div class="topic-rail__viewport" data-slot="topic-viewport">
+                    <div class="topic-rail__track" role="radiogroup" aria-labelledby="topic-label" data-slot="topic-track">
+                      <span class="topic-rail__pill" data-slot="topic-pill" aria-hidden="true"></span>
+                      <button type="button" role="radio" class="topic-option" data-topic-value="Sponsorship &amp; partnership" aria-checked="true">Sponsorship &amp; partnership</button>
+                      <button type="button" role="radio" class="topic-option" data-topic-value="Compute funding" aria-checked="false">Compute funding</button>
+                      <button type="button" role="radio" class="topic-option" data-topic-value="Partner projects" aria-checked="false">Partner projects</button>
+                      <button type="button" role="radio" class="topic-option" data-topic-value="Travel support" aria-checked="false">Travel support</button>
+                      <button type="button" role="radio" class="topic-option" data-topic-value="Paid prototype (2-4 weeks)" aria-checked="false">Paid prototype (2–4 weeks)</button>
+                      <button type="button" role="radio" class="topic-option" data-topic-value="Talent / recruiting" aria-checked="false">Student workers &amp; internships</button>
+                      <button type="button" role="radio" class="topic-option" data-topic-value="General inquiry" aria-checked="false">General</button>
+                    </div>
+                  </div>
+                </div>
               </div>
 
               <div class="field__row">
