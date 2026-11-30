@@ -569,28 +569,94 @@
   function wireTheater() {
     var nav = document.querySelector('[data-slot="theater-nav"]');
     var pill = document.querySelector('[data-slot="theater-pill"]');
+    var rail = document.querySelector('[data-slot="theater-rail"]');
+    var viewport = document.querySelector('[data-slot="theater-viewport"]');
+    var prevBtn = document.querySelector('[data-slot="theater-prev"]');
+    var nextBtn = document.querySelector('[data-slot="theater-next"]');
+    var countEl = document.querySelector('[data-slot="theater-count"]');
     if (!nav) return;
 
-    var tabs = nav.querySelectorAll("[data-case-tab]");
+    var tabs = Array.prototype.slice.call(nav.querySelectorAll("[data-case-tab]"));
     var panels = document.querySelectorAll("[data-case-panel]");
+    var activeIndex = 0;
+    var scrollRaf = 0;
+
+    function syncFades() {
+      if (!rail || !viewport || !rail.classList) return;
+      var maxScroll = Math.max(0, (viewport.scrollWidth || 0) - (viewport.clientWidth || 0));
+      var left = viewport.scrollLeft || 0;
+      rail.classList.toggle("is-can-left", left > 4);
+      rail.classList.toggle("is-can-right", maxScroll - left > 4);
+    }
+
+    function syncControls() {
+      if (prevBtn) prevBtn.disabled = activeIndex <= 0;
+      if (nextBtn) nextBtn.disabled = !tabs.length || activeIndex >= tabs.length - 1;
+      if (countEl && tabs.length) countEl.textContent = (activeIndex + 1) + " / " + tabs.length;
+    }
+
+    function animateScrollLeft(target, instant) {
+      if (!viewport || typeof viewport.scrollLeft !== "number") return;
+      if (scrollRaf && typeof window.cancelAnimationFrame === "function") {
+        window.cancelAnimationFrame(scrollRaf);
+        scrollRaf = 0;
+      }
+      var maxScroll = Math.max(0, (viewport.scrollWidth || 0) - (viewport.clientWidth || 0));
+      var clamped = Math.max(0, Math.min(maxScroll, target));
+      if (instant || REDUCED || typeof window.requestAnimationFrame !== "function") {
+        viewport.scrollLeft = clamped;
+        syncFades();
+        return;
+      }
+      var start = viewport.scrollLeft;
+      var diff = clamped - start;
+      if (Math.abs(diff) < 1) {
+        viewport.scrollLeft = clamped;
+        syncFades();
+        return;
+      }
+      var t0 = null;
+      var dur = 460;
+      function step(ts) {
+        if (t0 === null) t0 = ts;
+        var p = Math.min(1, (ts - t0) / dur);
+        var eased = p === 1 ? 1 : 1 - Math.pow(2, -10 * p);
+        viewport.scrollLeft = start + diff * eased;
+        syncFades();
+        if (p < 1) scrollRaf = window.requestAnimationFrame(step);
+        else scrollRaf = 0;
+      }
+      scrollRaf = window.requestAnimationFrame(step);
+    }
+
+    function centerTab(btn, instant) {
+      if (!viewport || !btn || typeof btn.offsetLeft !== "number") return;
+      var target = btn.offsetLeft - (viewport.clientWidth - btn.offsetWidth) / 2;
+      animateScrollLeft(target, instant);
+    }
 
     function movePill(btn, instant) {
       if (!pill || !btn || typeof btn.offsetLeft !== "number") return;
       nav.classList.add("has-pill");
       if (instant && pill.style) pill.style.transition = "none";
       pill.style.width = btn.offsetWidth + "px";
-      pill.style.transform = "translateX(" + btn.offsetLeft + "px)";
+      pill.style.height = btn.offsetHeight + "px";
+      pill.style.transform = "translate3d(" + btn.offsetLeft + "px," + (btn.offsetTop || 0) + "px,0)";
       if (instant && pill.style) {
         void pill.offsetWidth;
         pill.style.transition = "";
       }
     }
 
-    function activate(id) {
-      Array.prototype.forEach.call(tabs, function (t) {
+    function activate(id, instant) {
+      tabs.forEach(function (t, i) {
         var on = t.getAttribute("data-case-tab") === id;
         t.setAttribute("aria-selected", String(on));
-        if (on) movePill(t);
+        if (on) {
+          activeIndex = i;
+          movePill(t, !!instant);
+          centerTab(t, !!instant);
+        }
       });
       Array.prototype.forEach.call(panels, function (p) {
         var on = p.getAttribute("data-case-panel") === id;
@@ -604,19 +670,38 @@
           p.inert = true;
         }
       });
+      syncControls();
     }
 
     nav.addEventListener("click", function (event) {
-      var btn = event.target.closest("[data-case-tab]");
+      var btn = event.target.closest ? event.target.closest("[data-case-tab]") : null;
       if (!btn) return;
-      activate(btn.getAttribute("data-case-tab"));
+      activate(btn.getAttribute("data-case-tab"), false);
     });
+
+    if (prevBtn) {
+      prevBtn.addEventListener("click", function () {
+        if (activeIndex > 0) activate(tabs[activeIndex - 1].getAttribute("data-case-tab"), false);
+      });
+    }
+
+    if (nextBtn) {
+      nextBtn.addEventListener("click", function () {
+        if (activeIndex < tabs.length - 1) activate(tabs[activeIndex + 1].getAttribute("data-case-tab"), false);
+      });
+    }
+
+    if (viewport) {
+      viewport.addEventListener("scroll", syncFades, { passive: true });
+    }
 
     if (tabs.length) {
       var syncTheaterPill = function () {
-        var active = nav.querySelector('[aria-selected="true"]') || tabs[0];
+        var active = tabs[activeIndex] || tabs[0];
         if (active) movePill(active, true);
+        syncFades();
       };
+      syncControls();
       syncTheaterPill();
       if (document.fonts && document.fonts.ready && typeof document.fonts.ready.then === "function") {
         document.fonts.ready.then(syncTheaterPill);
@@ -1417,56 +1502,126 @@
     });
   }
 
-  /* ------------------ scroll-driven hero depth & architectural sheet motion --- */
+  /* ------------------ sticky stacking cards & disappearing depth physics --- */
   function wireSheetTransitions() {
     if (REDUCED || typeof window.addEventListener !== "function") return;
-    var sheets = document.querySelectorAll("[data-sheet]");
-    var hero = document.getElementById("hero");
-    var heroContent = hero ? hero.querySelector(".hero__content") : null;
-    var heroCanvas = hero ? hero.querySelector(".hero__canvas") : null;
-    var bridge = document.querySelector("[data-proof-bridge]");
-    if (!sheets.length && !hero) return;
+    var main = document.getElementById("main");
+    var cards = Array.prototype.slice.call(document.querySelectorAll("[data-stack]"));
+    var sheets = Array.prototype.slice.call(document.querySelectorAll("[data-sheet]"));
+    var footer = document.querySelector(".site-footer");
+    if (!cards.length) return;
+
+    var sectionOffsets = {};
     var ticking = false;
+
+    function measureStack() {
+      var vh = window.innerHeight || 900;
+
+      cards.forEach(function (card) {
+        var h = card.offsetHeight || vh;
+        var overflow = h - vh;
+        card.style.setProperty("--stick-top", overflow > 0 ? (-overflow) + "px" : "0px");
+      });
+
+      if (main) {
+        var y = main.offsetTop || 0;
+        Array.prototype.forEach.call(main.children, function (child) {
+          var mt = 0;
+          if (typeof window.getComputedStyle === "function") {
+            mt = parseFloat(window.getComputedStyle(child).marginTop) || 0;
+          }
+          y += mt;
+          var topY = Math.max(0, Math.round(y));
+          if (child.id) sectionOffsets[child.id] = topY;
+          y += child.offsetHeight || 0;
+        });
+      }
+    }
+
+    function nextCoveringLayer(card) {
+      var el = card.nextElementSibling;
+      while (el) {
+        if (el.offsetHeight > 0) return el;
+        el = el.nextElementSibling;
+      }
+      return footer;
+    }
 
     function update() {
       ticking = false;
       var vh = window.innerHeight || 900;
-      var sy = window.scrollY || 0;
 
-      if (hero && heroContent) {
-        var hh = hero.offsetHeight || vh;
-        var hp = Math.min(1, Math.max(0, sy / hh));
-        heroContent.style.transform = "translate3d(0," + (-hp * 42).toFixed(1) + "px,0)";
-        heroContent.style.opacity = String(Math.max(0.28, 1 - hp * 0.72).toFixed(3));
-        if (heroCanvas) {
-          heroCanvas.style.transform = "translate3d(0," + (hp * 64).toFixed(1) + "px,0)";
-        }
+      for (var i = 0; i < cards.length; i++) {
+        var card = cards[i];
+        var next = nextCoveringLayer(card);
+        if (!next) continue;
+
+        var cardRect = card.getBoundingClientRect();
+        var nextTop = next.getBoundingClientRect().top;
+        var nextMarginTop = typeof window.getComputedStyle === "function"
+          ? (parseFloat(window.getComputedStyle(next).marginTop) || 0)
+          : 0;
+        var baseOverlap = Math.max(0, -nextMarginTop);
+        var span = Math.max(1, Math.min(vh, cardRect.height || vh));
+        var overlap = Math.max(0, cardRect.bottom - nextTop - baseOverlap);
+        var raw = Math.min(1, overlap / span);
+        var e = raw * raw * (3 - 2 * raw);
+
+        card.style.setProperty("--stack-scale", (1 - e * 0.075).toFixed(4));
+        card.style.setProperty("--stack-opacity", (1 - e * 0.85).toFixed(3));
+        card.style.setProperty("--stack-shift", (-e * 28).toFixed(1) + "px");
+        card.style.setProperty("--stack-dim", (e * 0.45).toFixed(3));
       }
 
-      if (bridge) {
-        var br = bridge.getBoundingClientRect();
-        var bp = Math.min(1, Math.max(0, (vh - br.top) / (vh * 0.55)));
-        var by = (1 - bp) * 16;
-        bridge.style.transform = "translate3d(0," + by.toFixed(1) + "px,0)";
-      }
-
-      Array.prototype.forEach.call(sheets, function (el) {
+      sheets.forEach(function (el) {
         var top = el.getBoundingClientRect().top;
         var p = Math.min(1, Math.max(0, (vh - top) / (vh * 0.85)));
-        var radius = Math.round(40 - p * 26);
-        var settle = ((1 - p) * 16).toFixed(1);
+        var radius = Math.round(36 - p * 12);
         el.style.setProperty("--sheet-r", radius + "px");
-        el.style.setProperty("--sheet-y", settle + "px");
       });
     }
 
-    window.addEventListener("scroll", function () {
+    function onScroll() {
       if (!ticking) {
         ticking = true;
         if (typeof window.requestAnimationFrame === "function") window.requestAnimationFrame(update);
         else update();
       }
+    }
+
+    /* Reliable native smooth anchor scrolling across sticky stacked cards */
+    Array.prototype.forEach.call(document.querySelectorAll('a[href^="#"]'), function (link) {
+      var hash = link.getAttribute("href");
+      if (!hash || hash.length < 2) return;
+      var targetId = hash.slice(1);
+      link.addEventListener("click", function (event) {
+        if (!(targetId in sectionOffsets)) return;
+        measureStack();
+        event.preventDefault();
+        window.scrollTo({
+          top: sectionOffsets[targetId],
+          behavior: REDUCED ? "auto" : "smooth"
+        });
+      });
+    });
+
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", function () {
+      measureStack();
+      update();
     }, { passive: true });
+    window.addEventListener("load", function () {
+      measureStack();
+      update();
+    });
+    if (document.fonts && document.fonts.ready && typeof document.fonts.ready.then === "function") {
+      document.fonts.ready.then(function () {
+        measureStack();
+        update();
+      });
+    }
+
+    measureStack();
     update();
   }
 

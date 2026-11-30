@@ -43,7 +43,7 @@ expectEq("home has 5 proof items", (home.match(/class="proof__item/g) || []).len
 expect("home has Web3Forms endpoint", home, "https://api.web3forms.com/submit");
 expect("home has honeypot", home, 'name="botcheck"');
 expect("home has Book a prototype button", home, 'data-inquiry="prototype"');
-expect("home has corner logo KikasLogo.png", home, "KikasLogo.png");
+expect("home has logo.png", home, "logo.png");
 
 expect("cup static Denmark board", cup, "45.00");
 expect("edth static PHAROS stats", edth, "387");
@@ -105,6 +105,11 @@ var slots = {
   "scroll-progress": makeEl({ "data-slot": "scroll-progress" }),
   "theater-nav": makeEl({ "data-slot": "theater-nav" }),
   "theater-pill": makeEl({ "data-slot": "theater-pill" }),
+  "theater-rail": makeEl({ "data-slot": "theater-rail" }),
+  "theater-viewport": makeEl({ "data-slot": "theater-viewport" }),
+  "theater-prev": makeEl({ "data-slot": "theater-prev" }),
+  "theater-next": makeEl({ "data-slot": "theater-next" }),
+  "theater-count": makeEl({ "data-slot": "theater-count" }),
   "copy-email": makeEl({ "data-slot": "copy-email" }),
   "topic-field": makeEl({ "data-slot": "topic-field" }),
   "topic-rail": makeEl({ "data-slot": "topic-rail" }),

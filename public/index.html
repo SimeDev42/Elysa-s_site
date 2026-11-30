@@ -13,7 +13,7 @@
     <meta name="twitter:title" content="Elysa's Secret · Applied AI research team" />
     <meta name="twitter:description" content="Applied AI research team · Danish national champions." />
     <meta name="theme-color" content="#0A0B0D" />
-    <link rel="icon" type="image/png" href="./images/KikasLogo.png" />
+    <link rel="icon" type="image/png" href="./images/logo.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" />
@@ -28,10 +28,10 @@
       <!-- ================================================================
            FULL-VIEWPORT KINETIC HERO (100svh Obsidian + Interactive Field)
            ================================================================ -->
-      <section id="hero" class="hero" data-section="hero">
+      <section id="hero" class="hero stack-card" data-section="hero" data-stack>
         <canvas class="hero__canvas" data-slot="hero-field" aria-hidden="true"></canvas>
 
-        <div class="container hero__inner">
+        <div class="container hero__inner stack-card__body">
           <div class="hero__top" data-hero-reveal style="--delay: 0ms">
             <span class="hero__eyebrow">Vejle, Denmark &middot; Applied AI Research</span>
           </div>
@@ -68,24 +68,29 @@
           <div class="proof__bridge" data-proof-bridge>
             <ul class="proof__list">
               <li class="proof__item proof__item--lead" data-reveal style="--delay: 0ms">
-                <strong class="proof__value">1st DK</strong>
-                <span class="proof__label">Nordic AI Cup 2026 &middot; 45.00 pts</span>
+                <span class="proof__kicker">Nordic AI Cup</span>
+                <strong class="proof__value">1st in Denmark</strong>
+                <span class="proof__label">National champions &middot; 45.00 pts</span>
               </li>
               <li class="proof__item" data-reveal style="--delay: 60ms">
+                <span class="proof__kicker">Nordic Combined</span>
                 <strong class="proof__value">2nd Nordic</strong>
-                <span class="proof__label">Reykjavík finalist &middot; 0.54 off 1st</span>
+                <span class="proof__label">35.97 pts &middot; Reykjavík finalists</span>
               </li>
               <li class="proof__item" data-reveal style="--delay: 120ms">
-                <strong class="proof__value">EDTH</strong>
-                <span class="proof__label">Copenhagen &middot; 5-boat USV swarm</span>
+                <span class="proof__kicker">HyperBloom</span>
+                <strong class="proof__value">1st / 239</strong>
+                <span class="proof__label">738 participants &middot; Make-a-Ring</span>
               </li>
               <li class="proof__item" data-reveal style="--delay: 180ms">
-                <strong class="proof__value">Junction</strong>
-                <span class="proof__label">Spread challenge</span>
+                <span class="proof__kicker">EDTH Copenhagen</span>
+                <strong class="proof__value">5-USV swarm</strong>
+                <span class="proof__label">0 violations &middot; 30 seeded runs</span>
               </li>
               <li class="proof__item" data-reveal style="--delay: 240ms">
-                <strong class="proof__value">1st / 239</strong>
-                <span class="proof__label">HyperBloom October</span>
+                <span class="proof__kicker">Junction 2026</span>
+                <strong class="proof__value">2nd &amp; 3rd</strong>
+                <span class="proof__label">AfterQuery &amp; Arduino &middot; Espoo</span>
               </li>
             </ul>
           </div>
@@ -95,8 +100,8 @@
       <!-- ================================================================
            WHAT WE DO — hover-reactive editorial rows
            ================================================================ -->
-      <section id="capabilities" class="section section--first section--cap" data-section="capabilities">
-        <div class="container split">
+      <section id="capabilities" class="section section--first section--cap stack-card" data-section="capabilities" data-stack>
+        <div class="container split stack-card__body">
           <div class="split__head">
             <div class="reveal-mask"><h2 class="section-title" data-scroll-line>What we do</h2></div>
             <p class="section-lead" data-reveal style="--delay: 100ms">Applied AI research and engineering built to hold up on unseen data.</p>
@@ -124,13 +129,13 @@
       </section>
 
       <!-- ================================================================
-           TEAM — cool architectural sheet with flags, aligned roles & links
+           CARD 3 — TEAM (cool architectural sheet stacking over Card 2)
            ================================================================ -->
-      <section id="team" class="section section--stone section--sheet" data-section="team" data-sheet>
-        <div class="container">
+      <section id="team" class="section section--stone section--sheet stack-card" data-section="team" data-sheet data-stack>
+        <div class="container stack-card__body">
           <div class="section-head">
             <div class="reveal-mask"><h2 class="section-title" data-scroll-line>The team</h2></div>
-            <p class="section-lead" data-reveal style="--delay: 100ms">Five engineers based in Vejle, Denmark.</p>
+            <p class="section-lead" data-reveal style="--delay: 100ms">Five students based in Vejle, Denmark.</p>
           </div>
 
           <ol class="team__list">
@@ -259,19 +264,33 @@
       <!-- ================================================================
            WORK THEATER — layered obsidian cinema sheet
            ================================================================ -->
-      <section id="work" class="section section--dark section--sheet" data-section="work" data-sheet>
-        <div class="container">
+      <section id="work" class="section section--dark section--sheet stack-card" data-section="work" data-sheet data-stack>
+        <div class="container stack-card__body">
           <div class="theater__head">
             <div class="section-head">
               <div class="reveal-mask"><h2 class="section-title" data-scroll-line>Work</h2></div>
               <p class="section-lead" data-reveal style="--delay: 100ms">Switch between our builds to inspect live curves, simulations, and captures.</p>
             </div>
 
-            <div class="theater__nav" role="tablist" aria-label="Case studies" data-slot="theater-nav">
-              <span class="theater__pill" data-slot="theater-pill" aria-hidden="true"></span>
-              <button type="button" role="tab" class="theater__tab" data-case-tab="cup" aria-selected="true">01 Nordic AI Cup</button>
-              <button type="button" role="tab" class="theater__tab" data-case-tab="pharos" aria-selected="false">02 PHAROS · EDTH</button>
-              <button type="button" role="tab" class="theater__tab" data-case-tab="ring" aria-selected="false">03 Make-a-Ring</button>
+            <div class="theater__switcher">
+              <div class="theater__controls">
+                <span class="theater__count" data-slot="theater-count">1 / 3</span>
+                <div class="theater__arrows" aria-label="Switch project">
+                  <button type="button" class="theater__arrow" data-slot="theater-prev" aria-label="Previous project">&larr;</button>
+                  <button type="button" class="theater__arrow" data-slot="theater-next" aria-label="Next project">&rarr;</button>
+                </div>
+              </div>
+
+              <div class="theater__rail" data-slot="theater-rail">
+                <div class="theater__viewport" data-slot="theater-viewport">
+                  <div class="theater__nav" role="tablist" aria-label="Case studies" data-slot="theater-nav">
+                    <span class="theater__pill" data-slot="theater-pill" aria-hidden="true"></span>
+                    <button type="button" role="tab" class="theater__tab" data-case-tab="cup" aria-selected="true">01 Nordic AI Cup</button>
+                    <button type="button" role="tab" class="theater__tab" data-case-tab="pharos" aria-selected="false">02 PHAROS · EDTH</button>
+                    <button type="button" role="tab" class="theater__tab" data-case-tab="ring" aria-selected="false">03 Make-a-Ring</button>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
 
@@ -492,11 +511,11 @@
       <!-- ================================================================
            FOR PARTNERS — layered signal-green band with live field
            ================================================================ -->
-      <section id="partners" class="section section--vermilion section--sheet" data-section="partners" data-sheet>
+      <section id="partners" class="section section--vermilion section--sheet stack-card" data-section="partners" data-sheet data-stack>
         <div class="partners__backdrop" aria-hidden="true">
           <canvas class="partners__canvas" data-slot="partners-field"></canvas>
         </div>
-        <div class="container">
+        <div class="container stack-card__body">
           <div class="section-head">
             <div class="reveal-mask"><h2 class="section-title" data-scroll-line>For partners</h2></div>
             <p class="section-lead" data-reveal style="--delay: 100ms">
@@ -515,7 +534,7 @@
                   </li>
                   <li>
                     <strong>Access to talent</strong>
-                    <span>Direct contact with five applied AI engineers for student worker roles, internships, and projects.</span>
+                    <span>Direct contact with five applied AI students for student worker roles, internships, and projects.</span>
                   </li>
                   <li>
                     <strong>Working prototypes</strong>
@@ -571,8 +590,8 @@
       <!-- ================================================================
            CONTACT — layered white sheet rising out of partners
            ================================================================ -->
-      <section id="contact" class="section section--first section--sheet section--contact" data-section="contact" data-sheet>
-        <div class="container">
+      <section id="contact" class="section section--first section--sheet section--contact stack-card" data-section="contact" data-sheet data-stack>
+        <div class="container stack-card__body">
           <div class="section-head">
             <div class="reveal-mask"><h2 class="section-title" data-scroll-line>Contact</h2></div>
             <p class="section-lead" data-reveal style="--delay: 100ms">
@@ -684,9 +703,7 @@
       <div class="container">
         <div class="footer__inner">
           <div class="footer__brand">
-            <svg class="fox-ear" viewBox="0 0 28 18" fill="none" aria-hidden="true" focusable="false">
-              <path d="M2 16 L7 2 L12 10 L16 10 L21 2 L26 16" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter" />
-            </svg>
+            <img class="footer__logo" src="images/logo.png" alt="Elysa's Secret logo" width="44" height="44" loading="lazy" decoding="async" />
             <div>
               <p class="footer__name">Elysa's Secret</p>
               <p class="footer__tagline">Applied AI research team · Danish national champions</p>
