@@ -346,12 +346,12 @@ a:hover {
   color: var(--ink-muted-dk);
 }
 
-.section--dark a {
+.section--dark a:not(.btn) {
   color: var(--fox-on-dark);
   text-decoration-color: rgba(0, 215, 127, 0.45);
 }
 
-.section--dark a:hover {
+.section--dark a:not(.btn):hover {
   color: var(--ink-on-dark);
 }
 
@@ -2947,6 +2947,197 @@ textarea.field__input {
   }
 }
 
+/* ------------------------------------------------------------- brand guide -- */
+.brand-marks {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem;
+}
+
+.brand-mark-card {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: var(--bg);
+}
+
+.brand-mark-card__stage {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  padding: 2.5rem 2rem;
+}
+
+.brand-mark-card__stage--light {
+  background: var(--bg);
+  color: var(--ink);
+}
+
+.brand-mark-card__stage--dark {
+  background: var(--obsidian);
+  color: var(--ink-on-dark);
+}
+
+.brand-mark-card__stage img {
+  width: 84px;
+  height: 84px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.brand-mark-card__wordmark {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.brand-mark-card__wordmark strong {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+}
+
+.brand-mark-card__wordmark span {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  opacity: 0.78;
+}
+
+.brand-mark-card__cap {
+  padding: 0.9rem 1.25rem;
+  border-top: 1px solid var(--line);
+  font-size: 0.86rem;
+  color: var(--ink-3);
+  background: var(--surface);
+}
+
+.brand-swatches {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1.25rem;
+}
+
+.brand-swatch {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: var(--bg);
+}
+
+.brand-swatch__chip {
+  display: block;
+  height: 5.5rem;
+  width: 100%;
+}
+
+.brand-swatch__meta {
+  display: grid;
+  gap: 0.25rem;
+  padding: 1rem 1.1rem;
+}
+
+.brand-swatch__meta strong {
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.brand-swatch__meta code {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--fox-ink);
+}
+
+.brand-swatch__meta span {
+  font-size: 0.84rem;
+  color: var(--ink-3);
+  line-height: 1.45;
+}
+
+.brand-type-list {
+  display: grid;
+  border-top: 1px solid var(--line);
+}
+
+.brand-type-row {
+  display: grid;
+  grid-template-columns: minmax(12rem, 16rem) minmax(0, 1fr);
+  gap: 1.5rem 2.5rem;
+  padding: 2rem 0;
+  border-bottom: 1px solid var(--line);
+  align-items: baseline;
+}
+
+.brand-type-row__meta {
+  display: grid;
+  gap: 0.25rem;
+  font-size: 0.85rem;
+  color: var(--ink-3);
+}
+
+.brand-type-row__meta code {
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--fox-ink);
+}
+
+.brand-type-sample--display {
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 3.2vw, 2.5rem);
+  font-weight: 800;
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+  color: var(--ink);
+}
+
+.brand-type-sample--body {
+  font-family: var(--font-body);
+  font-size: 1.08rem;
+  line-height: 1.6;
+  color: var(--ink-2);
+  max-width: 54ch;
+}
+
+.brand-type-sample--mono {
+  font-family: var(--font-mono);
+  font-size: 0.92rem;
+  letter-spacing: 0.08em;
+  color: var(--ink);
+}
+
+.brand-btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-bottom: 2.5rem;
+}
+
+.brand-motion-stats {
+  border-color: var(--line-dark);
+}
+
+.brand-motion-stats .detail-stat {
+  border-color: var(--line-dark);
+}
+
+.brand-motion-stats .detail-stat dt,
+.brand-motion-stats .detail-stat__sub {
+  color: var(--ink-muted-dk);
+}
+
+.brand-motion-stats .detail-stat__val {
+  color: var(--fox-on-dark);
+}
+
+@media (max-width: 900px) {
+  .brand-swatches {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 @media (max-width: 640px) {
   .hero.stack-card {
     padding: 2.75rem 1.25rem 5.5rem;
@@ -3016,7 +3207,10 @@ textarea.field__input {
   .detail-stats,
   .shots,
   .notes-grid,
-  .run__legend {
+  .run__legend,
+  .brand-marks,
+  .brand-swatches,
+  .brand-type-row {
     grid-template-columns: 1fr;
   }
 

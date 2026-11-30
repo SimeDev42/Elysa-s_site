@@ -38,7 +38,7 @@ if (config) ok();
 else fail("SITE_CONFIG present in config.js");
 
 /* ---- 2. required files exist & public/ stays clean ---------------------- */
-var PAGES = ["index.html", "nordic-ai-cup.html", "edth.html", "hyperbloom.html", "thanks.html"];
+var PAGES = ["index.html", "nordic-ai-cup.html", "edth.html", "hyperbloom.html", "brand.html", "thanks.html"];
 var SITE_FILES = PAGES.concat(["styles.css", "config.js", "script.js"]);
 
 SITE_FILES.forEach(function (f) {
